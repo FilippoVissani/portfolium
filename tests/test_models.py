@@ -512,3 +512,205 @@ class TestPortfolioAccountLevelHelpers:
         base = Account(name="Main", type="base", initial_balance=1000.0)
         portfolio = Portfolio([base])
         assert portfolio.get_account_holdings(base) == {}
+
+
+@pytest.mark.parametrize("account_type", ["investment", "planned", "emergency"])
+class TestSharedAccountCalculations:
+    def test_transactions_holdings_and_cash(self, account_type):
+        buy = Transaction(
+            type="asset_buy",
+            date=date(2024, 1, 2),
+            symbol="ETF",
+            quantity=10,
+            price=100,
+            commission=5,
+        )
+        deposit = Transaction(type="deposit", date=date(2024, 1, 1), amount=500)
+        sell = Transaction(
+            type="asset_sell",
+            date=date(2024, 1, 3),
+            symbol="ETF",
+            quantity=4,
+            price=120,
+            commission=3,
+        )
+        withdrawal = Transaction(type="withdrawal", date=date(2024, 1, 4), amount=100)
+        account = Account(
+            name="Trading",
+            type=account_type,
+            initial_balance=2000,
+            transactions=[withdrawal, sell, buy, deposit],
+        )
+        others = [
+            Account(
+                name=other_type,
+                type=other_type,
+                initial_balance=9000,
+                transactions=[
+                    Transaction(type="deposit", date=date(2024, 1, 1), amount=99),
+                    Transaction(
+                        type="asset_buy",
+                        date=date(2024, 1, 1),
+                        symbol="ETF",
+                        quantity=99,
+                        price=10,
+                    ),
+                ],
+            )
+            for other_type in ["investment", "planned", "emergency", "base"]
+            if other_type != account_type
+        ]
+        portfolio = Portfolio([account, *others])
+        transactions = getattr(portfolio, f"get_{account_type}_transactions")
+        holdings = getattr(portfolio, f"get_{account_type}_holdings")
+        cash = getattr(portfolio, f"get_{account_type}_cash_balance")
+        cutoff = date(2024, 1, 2)
+
+        assert transactions() == [deposit, buy, sell, withdrawal]
+        assert transactions(cutoff) == [deposit, buy]
+        assert portfolio._get_account_transactions(account, cutoff) == [deposit, buy]
+        assert holdings(cutoff)["ETF"].quantity == 10
+        assert holdings()["ETF"].quantity == 6
+        assert holdings()["ETF"].avg_cost == pytest.approx(100.5)
+        assert holdings()["ETF"].name == "ETF"
+        assert cash(cutoff) == 1495
+        assert cash() == 1872
+        assert portfolio.get_account_cash_balance(account, cutoff) == cash(cutoff)
+        assert portfolio.get_account_cash_balance(account) == cash()
+        assert portfolio.get_account_holdings(account) == holdings()
+
+    @pytest.mark.parametrize(
+        ("second_buy_day", "expected_cost", "expected_name"),
+        [(2, 150, "First"), (3, 200, "Second")],
+    )
+    def test_cross_account_order_and_same_date_ties(
+        self, account_type, second_buy_day, expected_cost, expected_name
+    ):
+        first = Account(
+            name="First",
+            type=account_type,
+            initial_balance=2000,
+            transactions=[
+                Transaction(
+                    type="asset_sell",
+                    date=date(2024, 1, 3),
+                    symbol="ETF",
+                    quantity=10,
+                    price=150,
+                ),
+                Transaction(
+                    type="asset_buy",
+                    date=date(2024, 1, 1),
+                    symbol="ETF",
+                    name="First",
+                    quantity=10,
+                    price=100,
+                ),
+            ],
+        )
+        second = Account(
+            name="Second",
+            type=account_type,
+            initial_balance=2000,
+            transactions=[
+                Transaction(
+                    type="asset_buy",
+                    date=date(2024, 1, second_buy_day),
+                    symbol="ETF",
+                    name="Second",
+                    quantity=10,
+                    price=200,
+                )
+            ],
+        )
+        portfolio = Portfolio([first, second])
+        holding = getattr(portfolio, f"get_{account_type}_holdings")()["ETF"]
+        assert holding.quantity == 10
+        assert holding.avg_cost == expected_cost
+        assert holding.name == expected_name
+        assert getattr(portfolio, f"get_{account_type}_cash_balance")() == 2500
+
+    def test_empty_accounts_and_missing_fields(self, account_type):
+        account = Account(name="Empty", type=account_type, initial_balance=100)
+        portfolio = Portfolio([account])
+        holdings = getattr(portfolio, f"get_{account_type}_holdings")
+        cash = getattr(portfolio, f"get_{account_type}_cash_balance")
+        assert holdings() == {}
+        assert cash() == 100
+        assert getattr(portfolio, f"get_{account_type}_transactions")() == []
+        account.transactions.extend(
+            [
+                Transaction(type="deposit", date=date(2024, 1, 1)),
+                Transaction(type="withdrawal", date=date(2024, 1, 1)),
+                Transaction(type="asset_buy", date=date(2024, 1, 1), quantity=2),
+                Transaction(type="asset_sell", date=date(2024, 1, 2), commission=3),
+                Transaction(type=None, date=date(2024, 1, 2), amount=999),
+            ]
+        )
+        assert holdings()[""].quantity == 2
+        assert holdings()[""].avg_cost == 0
+        assert cash() == 97
+
+    @pytest.mark.parametrize("remaining", [0.0, 5e-10, 2e-9])
+    def test_full_sale_and_near_zero_threshold(self, account_type, remaining):
+        account = Account(
+            name="Trading",
+            type=account_type,
+            initial_balance=100,
+            transactions=[
+                Transaction(
+                    type="asset_buy",
+                    date=date(2024, 1, 1),
+                    symbol="ETF",
+                    quantity=1,
+                    price=100,
+                ),
+                Transaction(
+                    type="asset_sell",
+                    date=date(2024, 1, 2),
+                    symbol="ETF",
+                    quantity=1 - remaining,
+                    price=100,
+                ),
+            ],
+        )
+        portfolio = Portfolio([account])
+        holdings = getattr(portfolio, f"get_{account_type}_holdings")()
+        assert ("ETF" in holdings) == (remaining > 1e-9)
+        assert portfolio.get_account_holdings(account) == holdings
+
+    def test_aggregate_cash_arithmetic_order(self, account_type):
+        first = Account(
+            name="First",
+            type=account_type,
+            initial_balance=1e16,
+            transactions=[
+                Transaction(type="withdrawal", date=date(2024, 1, 1), amount=1e16),
+            ],
+        )
+        second = Account(
+            name="Second",
+            type=account_type,
+            initial_balance=1,
+            transactions=[],
+        )
+        portfolio = Portfolio([first, second])
+        assert getattr(portfolio, f"get_{account_type}_cash_balance")() == 0
+
+
+def test_base_cash_remains_signed_and_date_filtered():
+    account = Account(
+        name="Base",
+        type="base",
+        initial_balance=100,
+        transactions=[
+            Transaction(type="withdrawal", date=date(2024, 1, 3), amount=-25),
+            Transaction(type="deposit", date=date(2024, 1, 2), amount=50),
+            Transaction(type=None, date=date(2024, 1, 1)),
+        ],
+    )
+    portfolio = Portfolio([account])
+    assert portfolio.get_base_cash_balance(date(2024, 1, 2)) == 150
+    assert portfolio.get_account_cash_balance(account, date(2024, 1, 2)) == 150
+    assert portfolio.get_base_cash_balance() == 125
+    assert portfolio.get_account_cash_balance(account) == 125

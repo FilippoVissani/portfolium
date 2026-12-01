@@ -8,7 +8,6 @@ from matplotlib.figure import Figure
 from PySide6.QtCore import QDate, Qt
 from PySide6.QtWidgets import (
     QDateEdit,
-    QFrame,
     QHBoxLayout,
     QLabel,
     QPushButton,
@@ -21,39 +20,8 @@ from PySide6.QtWidgets import (
 
 from ...controllers.portfolio_controller import PortfolioController
 from ..theme import ThemeManager
+from .dashboard_widgets import KpiCard
 from .pie_chart_utils import render_pie_chart
-
-
-class _KpiCard(QFrame):
-    def __init__(self, title: str) -> None:
-        super().__init__()
-        layout = QVBoxLayout(self)
-        layout.setContentsMargins(12, 10, 12, 10)
-        layout.setSpacing(2)
-
-        self._title_lbl = QLabel(title)
-        self._value_lbl = QLabel("-")
-
-        layout.addWidget(self._title_lbl)
-        layout.addWidget(self._value_lbl)
-
-        self._apply_theme(ThemeManager().current)
-        ThemeManager().changed.connect(self._apply_theme)
-
-    def _apply_theme(self, _theme: str) -> None:
-        c = ThemeManager().colors()
-        self.setStyleSheet(f"background-color: {c['bg_alt']}; border-radius: 8px;")
-        self._title_lbl.setStyleSheet(f"color: {c['subtext']}; font-size: 8pt;")
-        self._value_lbl.setStyleSheet(
-            f"color: {c['text']}; font-size: 12pt; font-weight: bold;"
-        )
-
-    def set_value(self, text: str, color: Optional[str] = None) -> None:
-        c = ThemeManager().colors()
-        style = "font-size: 12pt; font-weight: bold;"
-        style += f" color: {color if color else c['text']};"
-        self._value_lbl.setStyleSheet(style)
-        self._value_lbl.setText(text)
 
 
 class BaseAccountPage(QWidget):
@@ -115,11 +83,11 @@ class BaseAccountPage(QWidget):
         root.addLayout(top)
 
         kpis = QHBoxLayout()
-        self._balance = _KpiCard("Current Balance")
-        self._income = _KpiCard("Income")
-        self._expenses = _KpiCard("Expenses")
-        self._savings = _KpiCard("Savings")
-        self._avg = _KpiCard("Avg Monthly Expenses")
+        self._balance = KpiCard("Current Balance")
+        self._income = KpiCard("Income")
+        self._expenses = KpiCard("Expenses")
+        self._savings = KpiCard("Savings")
+        self._avg = KpiCard("Avg Monthly Expenses")
         for card in [
             self._balance,
             self._income,
