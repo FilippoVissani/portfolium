@@ -42,8 +42,17 @@ class Portfolio:
     def _get_account_transactions(
         self, account: Account, up_to: Optional[date] = None
     ) -> List[Transaction]:
+        return self._get_transactions([account], up_to)
+
+    def _get_transactions(
+        self, accounts: List[Account], up_to: Optional[date] = None
+    ) -> List[Transaction]:
+        """Collect transactions in stable date order with an inclusive cutoff."""
         txns = [
-            txn for txn in account.transactions if up_to is None or txn.date <= up_to
+            txn
+            for account in accounts
+            for txn in account.transactions
+            if up_to is None or txn.date <= up_to
         ]
         return sorted(txns, key=lambda t: t.date)
 
@@ -108,6 +117,12 @@ class Portfolio:
                 balance += txn.amount or 0.0
             return balance
 
+        return self._compute_cash_balance(balance, transactions)
+
+    def _compute_cash_balance(
+        self, balance: float, transactions: List[Transaction]
+    ) -> float:
+        """Apply asset-account cash flows in the supplied transaction order."""
         for txn in transactions:
             if txn.type == "deposit":
                 balance += txn.amount or 0.0
@@ -139,13 +154,7 @@ class Portfolio:
         self, up_to: Optional[date] = None
     ) -> List[Transaction]:
         """Return investment-account transactions sorted by date, optionally filtered."""
-        txns: List[Transaction] = [
-            txn
-            for acc in self._investment_accounts
-            for txn in acc.transactions
-            if up_to is None or txn.date <= up_to
-        ]
-        return sorted(txns, key=lambda t: t.date)
+        return self._get_transactions(self._investment_accounts, up_to)
 
     # ------------------------------------------------------------------ #
     # Investment holdings                                                  #
@@ -155,43 +164,9 @@ class Portfolio:
         self, up_to: Optional[date] = None
     ) -> Dict[str, Holding]:
         """Compute open positions via weighted-average cost method."""
-        state: Dict[str, Dict] = {}  # symbol -> {name, quantity, total_cost}
-
-        for txn in self.get_investment_transactions(up_to):
-            if txn.type == "asset_buy":
-                sym = txn.symbol or ""
-                qty = txn.quantity or 0.0
-                cost = (txn.price or 0.0) * qty + (txn.commission or 0.0)
-                if sym not in state:
-                    state[sym] = {
-                        "name": txn.name or sym,
-                        "quantity": 0.0,
-                        "total_cost": 0.0,
-                    }
-                state[sym]["quantity"] += qty
-                state[sym]["total_cost"] += cost
-
-            elif txn.type == "asset_sell":
-                sym = txn.symbol or ""
-                qty = txn.quantity or 0.0
-                if sym in state and state[sym]["quantity"] > 0:
-                    ratio = min(qty / state[sym]["quantity"], 1.0)
-                    state[sym]["total_cost"] *= 1.0 - ratio
-                    state[sym]["quantity"] -= qty
-                    if state[sym]["quantity"] < 1e-9:
-                        del state[sym]
-
-        result: Dict[str, Holding] = {}
-        for sym, data in state.items():
-            if data["quantity"] > 1e-9:
-                avg = data["total_cost"] / data["quantity"]
-                result[sym] = Holding(
-                    symbol=sym,
-                    name=data["name"],
-                    quantity=data["quantity"],
-                    avg_cost=avg,
-                )
-        return result
+        return self._compute_holdings_from_transactions(
+            self.get_investment_transactions(up_to)
+        )
 
     # ------------------------------------------------------------------ #
     # Cash                                                                  #
@@ -199,21 +174,10 @@ class Portfolio:
 
     def get_investment_cash_balance(self, up_to: Optional[date] = None) -> float:
         """Compute the net cash balance across investment accounts only."""
-        balance = sum(acc.initial_balance for acc in self._investment_accounts)
-        for txn in self.get_investment_transactions(up_to):
-            if txn.type == "deposit":
-                balance += txn.amount or 0.0
-            elif txn.type == "withdrawal":
-                balance -= txn.amount or 0.0
-            elif txn.type == "asset_buy":
-                balance -= (txn.price or 0.0) * (txn.quantity or 0.0) + (
-                    txn.commission or 0.0
-                )
-            elif txn.type == "asset_sell":
-                balance += (txn.price or 0.0) * (txn.quantity or 0.0) - (
-                    txn.commission or 0.0
-                )
-        return balance
+        return self._compute_cash_balance(
+            sum(acc.initial_balance for acc in self._investment_accounts),
+            self.get_investment_transactions(up_to),
+        )
 
     def get_base_cash_balance(self, up_to: Optional[date] = None) -> float:
         """Compute base account balance from initial balance plus signed movements."""
@@ -224,39 +188,17 @@ class Portfolio:
 
     def get_planned_cash_balance(self, up_to: Optional[date] = None) -> float:
         """Compute net cash balance across planned accounts."""
-        balance = sum(acc.initial_balance for acc in self._planned_accounts)
-        for txn in self.get_planned_transactions(up_to):
-            if txn.type == "deposit":
-                balance += txn.amount or 0.0
-            elif txn.type == "withdrawal":
-                balance -= txn.amount or 0.0
-            elif txn.type == "asset_buy":
-                balance -= (txn.price or 0.0) * (txn.quantity or 0.0) + (
-                    txn.commission or 0.0
-                )
-            elif txn.type == "asset_sell":
-                balance += (txn.price or 0.0) * (txn.quantity or 0.0) - (
-                    txn.commission or 0.0
-                )
-        return balance
+        return self._compute_cash_balance(
+            sum(acc.initial_balance for acc in self._planned_accounts),
+            self.get_planned_transactions(up_to),
+        )
 
     def get_emergency_cash_balance(self, up_to: Optional[date] = None) -> float:
         """Compute net cash balance across emergency accounts."""
-        balance = sum(acc.initial_balance for acc in self._emergency_accounts)
-        for txn in self.get_emergency_transactions(up_to):
-            if txn.type == "deposit":
-                balance += txn.amount or 0.0
-            elif txn.type == "withdrawal":
-                balance -= txn.amount or 0.0
-            elif txn.type == "asset_buy":
-                balance -= (txn.price or 0.0) * (txn.quantity or 0.0) + (
-                    txn.commission or 0.0
-                )
-            elif txn.type == "asset_sell":
-                balance += (txn.price or 0.0) * (txn.quantity or 0.0) - (
-                    txn.commission or 0.0
-                )
-        return balance
+        return self._compute_cash_balance(
+            sum(acc.initial_balance for acc in self._emergency_accounts),
+            self.get_emergency_transactions(up_to),
+        )
 
     def get_total_cash_balance(self, up_to: Optional[date] = None) -> float:
         """Compute aggregated cash balance across all account types."""
@@ -290,53 +232,13 @@ class Portfolio:
         self, up_to: Optional[date] = None
     ) -> List[Transaction]:
         """Return planned-account transactions sorted by date, optionally filtered."""
-        txns: List[Transaction] = [
-            txn
-            for acc in self._planned_accounts
-            for txn in acc.transactions
-            if up_to is None or txn.date <= up_to
-        ]
-        return sorted(txns, key=lambda t: t.date)
+        return self._get_transactions(self._planned_accounts, up_to)
 
     def get_planned_holdings(self, up_to: Optional[date] = None) -> Dict[str, Holding]:
         """Compute open positions in planned accounts via weighted-average cost."""
-        state: Dict[str, Dict] = {}
-
-        for txn in self.get_planned_transactions(up_to):
-            if txn.type == "asset_buy":
-                sym = txn.symbol or ""
-                qty = txn.quantity or 0.0
-                cost = (txn.price or 0.0) * qty + (txn.commission or 0.0)
-                if sym not in state:
-                    state[sym] = {
-                        "name": txn.name or sym,
-                        "quantity": 0.0,
-                        "total_cost": 0.0,
-                    }
-                state[sym]["quantity"] += qty
-                state[sym]["total_cost"] += cost
-
-            elif txn.type == "asset_sell":
-                sym = txn.symbol or ""
-                qty = txn.quantity or 0.0
-                if sym in state and state[sym]["quantity"] > 0:
-                    ratio = min(qty / state[sym]["quantity"], 1.0)
-                    state[sym]["total_cost"] *= 1.0 - ratio
-                    state[sym]["quantity"] -= qty
-                    if state[sym]["quantity"] < 1e-9:
-                        del state[sym]
-
-        result: Dict[str, Holding] = {}
-        for sym, data in state.items():
-            if data["quantity"] > 1e-9:
-                avg = data["total_cost"] / data["quantity"]
-                result[sym] = Holding(
-                    symbol=sym,
-                    name=data["name"],
-                    quantity=data["quantity"],
-                    avg_cost=avg,
-                )
-        return result
+        return self._compute_holdings_from_transactions(
+            self.get_planned_transactions(up_to)
+        )
 
     def get_planned_symbols(self) -> List[str]:
         """Symbols of currently open positions in planned accounts."""
@@ -365,55 +267,15 @@ class Portfolio:
         self, up_to: Optional[date] = None
     ) -> List[Transaction]:
         """Return emergency-account transactions sorted by date, optionally filtered."""
-        txns: List[Transaction] = [
-            txn
-            for acc in self._emergency_accounts
-            for txn in acc.transactions
-            if up_to is None or txn.date <= up_to
-        ]
-        return sorted(txns, key=lambda t: t.date)
+        return self._get_transactions(self._emergency_accounts, up_to)
 
     def get_emergency_holdings(
         self, up_to: Optional[date] = None
     ) -> Dict[str, Holding]:
         """Compute open positions in emergency accounts via weighted-average cost."""
-        state: Dict[str, Dict] = {}
-
-        for txn in self.get_emergency_transactions(up_to):
-            if txn.type == "asset_buy":
-                sym = txn.symbol or ""
-                qty = txn.quantity or 0.0
-                cost = (txn.price or 0.0) * qty + (txn.commission or 0.0)
-                if sym not in state:
-                    state[sym] = {
-                        "name": txn.name or sym,
-                        "quantity": 0.0,
-                        "total_cost": 0.0,
-                    }
-                state[sym]["quantity"] += qty
-                state[sym]["total_cost"] += cost
-
-            elif txn.type == "asset_sell":
-                sym = txn.symbol or ""
-                qty = txn.quantity or 0.0
-                if sym in state and state[sym]["quantity"] > 0:
-                    ratio = min(qty / state[sym]["quantity"], 1.0)
-                    state[sym]["total_cost"] *= 1.0 - ratio
-                    state[sym]["quantity"] -= qty
-                    if state[sym]["quantity"] < 1e-9:
-                        del state[sym]
-
-        result: Dict[str, Holding] = {}
-        for sym, data in state.items():
-            if data["quantity"] > 1e-9:
-                avg = data["total_cost"] / data["quantity"]
-                result[sym] = Holding(
-                    symbol=sym,
-                    name=data["name"],
-                    quantity=data["quantity"],
-                    avg_cost=avg,
-                )
-        return result
+        return self._compute_holdings_from_transactions(
+            self.get_emergency_transactions(up_to)
+        )
 
     def get_emergency_symbols(self) -> List[str]:
         """Symbols of currently open positions in emergency accounts."""

@@ -1,7 +1,3 @@
-from typing import Optional
-
-from matplotlib.backends.backend_qtagg import FigureCanvasQTAgg as FigureCanvas
-from matplotlib.figure import Figure
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (
     QFrame,
@@ -11,11 +7,8 @@ from PySide6.QtWidgets import (
     QScrollArea,
     QSizePolicy,
     QSplitter,
-    QTableWidget,
-    QTableWidgetItem,
     QVBoxLayout,
     QWidget,
-    QHeaderView,
 )
 
 from ...controllers.portfolio_controller import (
@@ -23,39 +16,12 @@ from ...controllers.portfolio_controller import (
     PortfolioController,
 )
 from ..theme import ThemeManager
-from .pie_chart_utils import render_pie_chart
-
-
-class _KpiCard(QFrame):
-    def __init__(self, title: str) -> None:
-        super().__init__()
-        layout = QVBoxLayout(self)
-        layout.setContentsMargins(12, 10, 12, 10)
-        layout.setSpacing(2)
-
-        self._title_lbl = QLabel(title)
-        self._value_lbl = QLabel("-")
-
-        layout.addWidget(self._title_lbl)
-        layout.addWidget(self._value_lbl)
-
-        self._apply_theme(ThemeManager().current)
-        ThemeManager().changed.connect(self._apply_theme)
-
-    def _apply_theme(self, _theme: str) -> None:
-        c = ThemeManager().colors()
-        self.setStyleSheet(f"background-color: {c['bg_alt']}; border-radius: 8px;")
-        self._title_lbl.setStyleSheet(f"color: {c['subtext']}; font-size: 8pt;")
-        self._value_lbl.setStyleSheet(
-            f"color: {c['text']}; font-size: 12pt; font-weight: bold;"
-        )
-
-    def set_value(self, text: str, color: Optional[str] = None) -> None:
-        c = ThemeManager().colors()
-        style = "font-size: 12pt; font-weight: bold;"
-        style += f" color: {color if color else c['text']};"
-        self._value_lbl.setStyleSheet(style)
-        self._value_lbl.setText(text)
+from .dashboard_widgets import (
+    AllocationPieChart,
+    HoldingsTableWidget,
+    KpiCard,
+    section_label,
+)
 
 
 class _GoalCard(QFrame):
@@ -153,36 +119,6 @@ class _GoalCard(QFrame):
         self._days_label.setText(days_text)
 
 
-class _AllocationPieChart(QWidget):
-    """Matplotlib pie chart for planned account allocation."""
-
-    def __init__(self) -> None:
-        super().__init__()
-        c = ThemeManager().colors()
-        self._fig = Figure(figsize=(4, 4), facecolor=c["bg"])
-        self._ax = self._fig.add_subplot(111)
-        self._canvas = FigureCanvas(self._fig)
-        layout = QVBoxLayout(self)
-        layout.setContentsMargins(0, 0, 0, 0)
-        layout.addWidget(self._canvas)
-        self.setMinimumHeight(220)
-        self._last_data: dict = {}
-        ThemeManager().changed.connect(lambda _: self.update_data(self._last_data))
-
-    def update_data(self, data: dict) -> None:
-        self._last_data = data
-        c = ThemeManager().colors()
-        self._fig.set_facecolor(c["bg"])
-        render_pie_chart(
-            self._ax,
-            data,
-            c,
-            title="Allocation",
-            empty_text="No allocation data",
-        )
-        self._canvas.draw()
-
-
 class PlannedExpensesPage(QWidget):
     """MVC View – Planned Expenses tab page."""
 
@@ -198,11 +134,11 @@ class PlannedExpensesPage(QWidget):
 
         kpi_row = QHBoxLayout()
         kpi_row.setSpacing(12)
-        self._kpi_saved = _KpiCard("Total Saved")
-        self._kpi_needed = _KpiCard("Total Needed")
-        self._kpi_coverage = _KpiCard("Overall Coverage")
-        self._kpi_cash = _KpiCard("Cash Available")
-        self._kpi_goals = _KpiCard("Goals")
+        self._kpi_saved = KpiCard("Total Saved")
+        self._kpi_needed = KpiCard("Total Needed")
+        self._kpi_coverage = KpiCard("Overall Coverage")
+        self._kpi_cash = KpiCard("Cash Available")
+        self._kpi_goals = KpiCard("Goals")
         for card in (
             self._kpi_saved,
             self._kpi_needed,
@@ -227,13 +163,14 @@ class PlannedExpensesPage(QWidget):
         self._scroll.setWidget(self._goals_container)
         splitter.addWidget(self._scroll)
 
-        self._pie = _AllocationPieChart()
+        self._pie = AllocationPieChart()
+        self._pie.setMinimumHeight(220)
         splitter.addWidget(self._pie)
         splitter.setSizes([500, 300])
         root.addWidget(splitter, 3)
 
-        root.addWidget(_section_label("Holdings"))
-        self._table = _build_holdings_table()
+        root.addWidget(section_label("Holdings"))
+        self._table = HoldingsTableWidget()
         root.addWidget(self._table, 2)
 
         self._apply_container_theme(ThemeManager().current)
@@ -281,67 +218,4 @@ class PlannedExpensesPage(QWidget):
 
         self._pie.update_data(allocation)
 
-        self._table.setRowCount(len(asset_infos))
-        for row, info in enumerate(asset_infos):
-            gl_color = c["green"] if info.gain_loss_eur >= 0 else c["red"]
-            intraday_color = (
-                c["green"] if info.intraday_gain_loss_eur >= 0 else c["red"]
-            )
-            _set_cell(self._table, row, 0, info.name)
-            _set_cell(self._table, row, 1, info.symbol)
-            _set_cell(self._table, row, 2, f"{info.current_price:,.2f}")
-            _set_cell(self._table, row, 3, f"{info.quantity:,.4f}")
-            _set_cell(self._table, row, 4, f"{info.gain_loss_eur:+,.2f}", gl_color)
-            _set_cell(self._table, row, 5, f"{info.gain_loss_pct:+.2f}%", gl_color)
-            _set_cell(
-                self._table,
-                row,
-                6,
-                f"{info.intraday_gain_loss_eur:+,.2f}",
-                intraday_color,
-            )
-
-
-# ── Helpers ──────────────────────────────────────────────────────────────── #
-
-
-def _section_label(text: str) -> QLabel:
-    lbl = QLabel(text)
-    c = ThemeManager().colors()
-    lbl.setStyleSheet(f"color: {c['subtext']}; font-size: 8pt; font-weight: bold;")
-    return lbl
-
-
-def _build_holdings_table() -> QTableWidget:
-    columns = [
-        "Name",
-        "Ticker",
-        "Price (€)",
-        "Qty",
-        "G/L (€)",
-        "G/L (%)",
-        "Intraday G/L (€)",
-    ]
-    table = QTableWidget(0, len(columns))
-    table.setHorizontalHeaderLabels(columns)
-    table.setEditTriggers(QTableWidget.EditTrigger.NoEditTriggers)
-    table.setSelectionBehavior(QTableWidget.SelectionBehavior.SelectRows)
-    table.horizontalHeader().setSectionResizeMode(0, QHeaderView.ResizeMode.Stretch)
-    for col in range(1, len(columns)):
-        table.horizontalHeader().setSectionResizeMode(
-            col, QHeaderView.ResizeMode.ResizeToContents
-        )
-    table.verticalHeader().setVisible(False)
-    return table
-
-
-def _set_cell(
-    table: QTableWidget, row: int, col: int, text: str, color: Optional[str] = None
-) -> None:
-    item = QTableWidgetItem(text)
-    item.setTextAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
-    if color:
-        from PySide6.QtGui import QColor
-
-        item.setForeground(QColor(color))
-    table.setItem(row, col, item)
+        self._table.update_data(asset_infos)
