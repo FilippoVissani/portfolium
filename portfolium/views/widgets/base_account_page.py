@@ -42,7 +42,7 @@ class BaseAccountPage(QWidget):
         }
 
         root = QVBoxLayout(self)
-        root.setContentsMargins(0, 0, 0, 0)
+        root.setContentsMargins(16, 16, 16, 16)
         root.setSpacing(8)
 
         top = QHBoxLayout()

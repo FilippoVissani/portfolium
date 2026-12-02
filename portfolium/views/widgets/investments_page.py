@@ -2,7 +2,7 @@ from PySide6.QtCore import Qt, QThread, Signal
 from PySide6.QtWidgets import (
     QSplitter,
     QVBoxLayout,
-    QWidget,
+    QWidget, QHBoxLayout, QLabel,
 )
 
 from .allocation_chart import AllocationChartWidget
@@ -52,11 +52,24 @@ class InvestmentsPage(QWidget):
     def _apply_theme(self, _theme: str) -> None:
         c = ThemeManager().colors()
         self.setStyleSheet(f"background-color: {c['bg_alt']}; border-radius: 8px;")
+        self._title_lbl.setStyleSheet(
+            f"font-size: 12pt; font-weight: bold; color: {ThemeManager().colors()['text']};"
+        )
 
     def _build_ui(self) -> None:
         layout = QVBoxLayout(self)
-        layout.setSpacing(8)
-        layout.setContentsMargins(0, 0, 0, 0)
+        layout.setSpacing(12)
+        layout.setContentsMargins(16, 16, 16, 16)
+
+        top = QHBoxLayout()
+        lbl = QLabel("Investments")
+        lbl.setStyleSheet(
+            f"font-size: 12pt; font-weight: bold; color: {ThemeManager().colors()['text']};"
+        )
+        self._title_lbl = lbl
+        top.addWidget(self._title_lbl)
+        top.addStretch()
+        layout.addLayout(top)
 
         # ── Summary bar ──────────────────────────────────────────────── #
         self._summary_bar = SummaryBar()
