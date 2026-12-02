@@ -1,3 +1,83 @@
+## [6.3.1](https://github.com/FilippoVissani/portfolium/compare/6.3.0...6.3.1) (2026-12-02)
+
+### Dependency updates
+
+* **deps:** update dependency matplotlib to v3.11.2 ([#213](https://github.com/FilippoVissani/portfolium/issues/213)) ([b7065c8](https://github.com/FilippoVissani/portfolium/commit/b7065c8c2cc83101da638184c0a935630225c0a6))
+* **deps:** update dependency numpy to v2.5.2 ([#197](https://github.com/FilippoVissani/portfolium/issues/197)) ([d5b3cac](https://github.com/FilippoVissani/portfolium/commit/d5b3cacff43c11708d1d440ec1f73cf2bf24647a))
+* **deps:** update dependency numpy to v2.5.3 ([#209](https://github.com/FilippoVissani/portfolium/issues/209)) ([34ef37c](https://github.com/FilippoVissani/portfolium/commit/34ef37c1ac8ca677aed3565a5da250921fafd224))
+* **deps:** update dependency numpy to v2.5.4 ([#221](https://github.com/FilippoVissani/portfolium/issues/221)) ([63ad695](https://github.com/FilippoVissani/portfolium/commit/63ad69540f56388f5eea08b9ea70bb5dbcbc7d82))
+* **deps:** update dependency numpy to v2.5.5 ([#241](https://github.com/FilippoVissani/portfolium/issues/241)) ([1fbca4b](https://github.com/FilippoVissani/portfolium/commit/1fbca4bef95432aa7d1f99496196b368f26e6950))
+* **deps:** update dependency pandas to v3.0.6 ([#216](https://github.com/FilippoVissani/portfolium/issues/216)) ([6d2524e](https://github.com/FilippoVissani/portfolium/commit/6d2524e6d06a4b26b20283ad4664838029bb6978))
+* **deps:** update dependency pandas to v3.1.0 ([#228](https://github.com/FilippoVissani/portfolium/issues/228)) ([fe1cafe](https://github.com/FilippoVissani/portfolium/commit/fe1cafe7172f36a759042f0586919ae601e111ed))
+* **deps:** update dependency pandas to v3.1.1 ([#236](https://github.com/FilippoVissani/portfolium/issues/236)) ([0ede30b](https://github.com/FilippoVissani/portfolium/commit/0ede30b59c6ea0a5c86f71f3a988619f8d7766f0))
+* **deps:** update dependency pandas to v3.1.2 ([#248](https://github.com/FilippoVissani/portfolium/issues/248)) ([e9ee15d](https://github.com/FilippoVissani/portfolium/commit/e9ee15dda431ba16d43aa1354029081730dcd4f2))
+* **deps:** update dependency pillow to v13 ([#226](https://github.com/FilippoVissani/portfolium/issues/226)) ([9798c0e](https://github.com/FilippoVissani/portfolium/commit/9798c0e924d075769becc72cb51c496868859e7d))
+* **deps:** update dependency pyinstaller to v6.22.0 ([#196](https://github.com/FilippoVissani/portfolium/issues/196)) ([f9229b9](https://github.com/FilippoVissani/portfolium/commit/f9229b9bded4b937b46a78078f16f4b19f238b25))
+* **deps:** update dependency pyinstaller to v6.22.1 ([#200](https://github.com/FilippoVissani/portfolium/issues/200)) ([722dd0b](https://github.com/FilippoVissani/portfolium/commit/722dd0b4699c0e657514f747dfb62ba5996c0c0d))
+* **deps:** update dependency pyinstaller to v6.22.2 ([#201](https://github.com/FilippoVissani/portfolium/issues/201)) ([941ea71](https://github.com/FilippoVissani/portfolium/commit/941ea71b3feea5b59085a2e7d8fbc3f97ed4939e))
+* **deps:** update dependency pyinstaller to v6.22.3 ([#214](https://github.com/FilippoVissani/portfolium/issues/214)) ([a327bab](https://github.com/FilippoVissani/portfolium/commit/a327babb7e7973fbaeabba8e2c3cef8aaa7cc04a))
+* **deps:** update dependency pyside6 to v6.11.2 ([#202](https://github.com/FilippoVissani/portfolium/issues/202)) ([3863999](https://github.com/FilippoVissani/portfolium/commit/3863999d65d8656c3b3f5f3d993903aef41d9f49))
+* **deps:** update dependency pyside6 to v6.12.0 ([#219](https://github.com/FilippoVissani/portfolium/issues/219)) ([d24e456](https://github.com/FilippoVissani/portfolium/commit/d24e456c48f2359dd84cffef695bbf789c78f314))
+* **deps:** update dependency pyside6 to v6.12.1 ([26a5fbd](https://github.com/FilippoVissani/portfolium/commit/26a5fbd4ecefe1a643287a6f52abf197fd6db40c))
+* **deps:** update dependency pytest to v9.2.0 ([#232](https://github.com/FilippoVissani/portfolium/issues/232)) ([eaa647b](https://github.com/FilippoVissani/portfolium/commit/eaa647b905550de4b83aa632d4fdabe79441863a))
+* **deps:** update dependency pyyaml to v6.0.4 ([#244](https://github.com/FilippoVissani/portfolium/issues/244)) ([9689c21](https://github.com/FilippoVissani/portfolium/commit/9689c21b5c20caa61183a013de5ec127dd1075f9))
+* **deps:** update dependency ruff to v0.16.0 ([#188](https://github.com/FilippoVissani/portfolium/issues/188)) ([b187bf0](https://github.com/FilippoVissani/portfolium/commit/b187bf0b4e960343659fd61573c10e7b07a2370d))
+* **deps:** update dependency ruff to v0.16.1 ([#192](https://github.com/FilippoVissani/portfolium/issues/192)) ([27ace2f](https://github.com/FilippoVissani/portfolium/commit/27ace2fd00c89c41d1393d5e9a10d0a498f2c92d))
+* **deps:** update dependency ruff to v0.16.10 ([#218](https://github.com/FilippoVissani/portfolium/issues/218)) ([c5ae31f](https://github.com/FilippoVissani/portfolium/commit/c5ae31fc47c5e16e106e26a059464021cdeec93d))
+* **deps:** update dependency ruff to v0.16.2 ([#195](https://github.com/FilippoVissani/portfolium/issues/195)) ([efefa1b](https://github.com/FilippoVissani/portfolium/commit/efefa1b52ec73bff730e0bf88d8634f3241131c1))
+* **deps:** update dependency ruff to v0.16.3 ([#198](https://github.com/FilippoVissani/portfolium/issues/198)) ([0c2968d](https://github.com/FilippoVissani/portfolium/commit/0c2968d9a60d09f92b69041cde56d1ee299e9079))
+* **deps:** update dependency ruff to v0.16.4 ([#203](https://github.com/FilippoVissani/portfolium/issues/203)) ([f42cf65](https://github.com/FilippoVissani/portfolium/commit/f42cf65d2c3e932288431b676d6d1d277bfaa2a8))
+* **deps:** update dependency ruff to v0.16.5 ([#207](https://github.com/FilippoVissani/portfolium/issues/207)) ([2c02536](https://github.com/FilippoVissani/portfolium/commit/2c02536729fca6f82037ca1ebef7379d2bdc37b6))
+* **deps:** update dependency ruff to v0.16.6 ([#208](https://github.com/FilippoVissani/portfolium/issues/208)) ([20e25d7](https://github.com/FilippoVissani/portfolium/commit/20e25d7ccf6c8f68b664ac32bf073168a08231a5))
+* **deps:** update dependency ruff to v0.16.7 ([#212](https://github.com/FilippoVissani/portfolium/issues/212)) ([299b741](https://github.com/FilippoVissani/portfolium/commit/299b74187ac5ee36d64e306f8e410951767f02f5))
+* **deps:** update dependency ruff to v0.16.8 ([#215](https://github.com/FilippoVissani/portfolium/issues/215)) ([381e2d0](https://github.com/FilippoVissani/portfolium/commit/381e2d0023f3fb54afee77dd85a96a95364e308f))
+* **deps:** update dependency ruff to v0.16.9 ([#217](https://github.com/FilippoVissani/portfolium/issues/217)) ([3489c8d](https://github.com/FilippoVissani/portfolium/commit/3489c8d9baa1670721adf49abce5fa5c4eb2b160))
+* **deps:** update dependency ruff to v0.17.0 ([#220](https://github.com/FilippoVissani/portfolium/issues/220)) ([f589854](https://github.com/FilippoVissani/portfolium/commit/f589854a78bed7e6a4c851f92d07558abbd15029))
+* **deps:** update dependency ruff to v0.17.1 ([#225](https://github.com/FilippoVissani/portfolium/issues/225)) ([0707aba](https://github.com/FilippoVissani/portfolium/commit/0707aba005d1446f38c781b6d78913092efe4a29))
+* **deps:** update dependency ruff to v0.17.2 ([#229](https://github.com/FilippoVissani/portfolium/issues/229)) ([5f392ad](https://github.com/FilippoVissani/portfolium/commit/5f392ad821c3da0eb9682d75382175910f16c4b8))
+* **deps:** update dependency ruff to v0.17.3 ([#230](https://github.com/FilippoVissani/portfolium/issues/230)) ([33348e2](https://github.com/FilippoVissani/portfolium/commit/33348e22994263fbe7d72ad7f7ba5ddcdb30ca27))
+* **deps:** update dependency ruff to v0.17.4 ([#238](https://github.com/FilippoVissani/portfolium/issues/238)) ([c90db22](https://github.com/FilippoVissani/portfolium/commit/c90db22349e5f4b606f513197f315949829510a1))
+* **deps:** update dependency ruff to v0.17.5 ([#240](https://github.com/FilippoVissani/portfolium/issues/240)) ([4dce155](https://github.com/FilippoVissani/portfolium/commit/4dce1552dad58654d9b667107d2ccbf521061a5a))
+* **deps:** update dependency ruff to v0.17.6 ([#243](https://github.com/FilippoVissani/portfolium/issues/243)) ([19b0809](https://github.com/FilippoVissani/portfolium/commit/19b080923018d67b7205a2acb5414ece256154ed))
+* **deps:** update dependency semantic-release-preconfigured-conventional-commits to v1.1.158 ([#237](https://github.com/FilippoVissani/portfolium/issues/237)) ([3dd9aed](https://github.com/FilippoVissani/portfolium/commit/3dd9aedb518831766281b6eaa853738297db7848))
+* **deps:** update dependency semantic-release-preconfigured-conventional-commits to v1.1.159 ([#242](https://github.com/FilippoVissani/portfolium/issues/242)) ([e4c1679](https://github.com/FilippoVissani/portfolium/commit/e4c1679b2337f8e9247b11de7334a21d33a268c0))
+* **deps:** update dependency semantic-release-preconfigured-conventional-commits to v1.1.160 ([#245](https://github.com/FilippoVissani/portfolium/issues/245)) ([754646e](https://github.com/FilippoVissani/portfolium/commit/754646e7eb162f63b6f4c461919750b943037f33))
+* **deps:** update dependency yfinance to v1.6.0 ([#199](https://github.com/FilippoVissani/portfolium/issues/199)) ([7f5c96f](https://github.com/FilippoVissani/portfolium/commit/7f5c96fb4cd8ede7f566825f177f942fb5f64a68))
+* **deps:** update dependency yfinance to v1.7.0 ([#205](https://github.com/FilippoVissani/portfolium/issues/205)) ([c8222c5](https://github.com/FilippoVissani/portfolium/commit/c8222c5b7ff38e347f5d225a5acee74ac3365b1e))
+* **deps:** update dependency yfinance to v1.8.0 ([#235](https://github.com/FilippoVissani/portfolium/issues/235)) ([93b3e67](https://github.com/FilippoVissani/portfolium/commit/93b3e6787427ff0d14375a9242be1f441ab72049))
+* **deps:** update node.js to 24.19 ([#193](https://github.com/FilippoVissani/portfolium/issues/193)) ([4a5a33a](https://github.com/FilippoVissani/portfolium/commit/4a5a33a739d8dfb8f070e17cf2ba30f57e20c794))
+* **deps:** update node.js to 24.20 ([#204](https://github.com/FilippoVissani/portfolium/issues/204)) ([23c4a61](https://github.com/FilippoVissani/portfolium/commit/23c4a6101ecba55e1c1924e072b35dd95d3247b8))
+* **deps:** update node.js to 24.21 ([#210](https://github.com/FilippoVissani/portfolium/issues/210)) ([28c3407](https://github.com/FilippoVissani/portfolium/commit/28c34075a1a384b5d4b58285e66b529ee903d81c))
+* **deps:** update node.js to 24.22 ([#223](https://github.com/FilippoVissani/portfolium/issues/223)) ([73171e1](https://github.com/FilippoVissani/portfolium/commit/73171e1ffe76bb08d6f50c72bba1ab541df46129))
+* **deps:** update node.js to 26.14 ([#246](https://github.com/FilippoVissani/portfolium/issues/246)) ([04738c0](https://github.com/FilippoVissani/portfolium/commit/04738c0f0f35282e682aa6c9a9177e62b6b837b1))
+* **deps:** update node.js to v26 ([#233](https://github.com/FilippoVissani/portfolium/issues/233)) ([d20c389](https://github.com/FilippoVissani/portfolium/commit/d20c389b916083afbc2831cb70c6002a86d8f957))
+
+### Bug Fixes
+
+* minor UI fixes ([65073d4](https://github.com/FilippoVissani/portfolium/commit/65073d40d2b2aae49af209576799a9265d8e30e4))
+
+### Build and continuous integration
+
+* **deps:** update dependency node to v24.18.1 ([#191](https://github.com/FilippoVissani/portfolium/issues/191)) ([bd90480](https://github.com/FilippoVissani/portfolium/commit/bd904805d4ffe8cb7b839d2ce82d6b2df9074bf9))
+* **deps:** update dependency node to v24.19.0 ([#194](https://github.com/FilippoVissani/portfolium/issues/194)) ([ff1d86c](https://github.com/FilippoVissani/portfolium/commit/ff1d86c1255bd0e2075bd7d0b5cb18fb263aa535))
+* **deps:** update dependency node to v24.20.0 ([#206](https://github.com/FilippoVissani/portfolium/issues/206)) ([3b0efc8](https://github.com/FilippoVissani/portfolium/commit/3b0efc851e39435c2e0bf6cea5a185e2bb06e709))
+* **deps:** update dependency node to v24.21.0 ([#211](https://github.com/FilippoVissani/portfolium/issues/211)) ([dea0e7c](https://github.com/FilippoVissani/portfolium/commit/dea0e7cd9d7df844d8aeec74856c2d1915c08e20))
+* **deps:** update dependency node to v24.22.0 ([#224](https://github.com/FilippoVissani/portfolium/issues/224)) ([37bb2fe](https://github.com/FilippoVissani/portfolium/commit/37bb2febe30ca7e1f1a2f2b41d14054248fbf6c2))
+* **deps:** update dependency node to v24.22.1 ([#227](https://github.com/FilippoVissani/portfolium/issues/227)) ([c2a43e0](https://github.com/FilippoVissani/portfolium/commit/c2a43e0ef4e1fde4185828da5a4a3bf33b1abe5e))
+* **deps:** update dependency node to v26 ([#231](https://github.com/FilippoVissani/portfolium/issues/231)) ([894044d](https://github.com/FilippoVissani/portfolium/commit/894044d9cb2888a30b6fe5574ad935de5c1a528b))
+* **deps:** update dependency node to v26.13.0 ([#234](https://github.com/FilippoVissani/portfolium/issues/234)) ([6bb0337](https://github.com/FilippoVissani/portfolium/commit/6bb0337e99ec6c8a0494383ab41e498a599331d4))
+* **deps:** update dependency node to v26.13.1 ([#239](https://github.com/FilippoVissani/portfolium/issues/239)) ([aca834c](https://github.com/FilippoVissani/portfolium/commit/aca834c5ed216d23bfddee09b5e6b7258f8f3b6c))
+* **deps:** update dependency node to v26.14.0 ([#249](https://github.com/FilippoVissani/portfolium/issues/249)) ([641dbd4](https://github.com/FilippoVissani/portfolium/commit/641dbd4920d4f8fdc72663df7fd6c02c262e114c))
+* **deps:** update dependency python to 3.15 ([#222](https://github.com/FilippoVissani/portfolium/issues/222)) ([4762ac9](https://github.com/FilippoVissani/portfolium/commit/4762ac90f349d64f11ac3a8053e05025eea7600f))
+
+### General maintenance
+
+* add ruff configuration for linting rules ([4950ab0](https://github.com/FilippoVissani/portfolium/commit/4950ab06c09ca05344752452740830cd6f97f28b))
+
+### Refactoring
+
+* refactor dashboard widgets and consolidate KPI card functionality ([b557988](https://github.com/FilippoVissani/portfolium/commit/b55798899b378dffa4ef3736650840c152c81e60))
+
 ## [6.3.0](https://github.com/FilippoVissani/portfolium/compare/6.2.0...6.3.0) (2026-07-27)
 
 ### Features
