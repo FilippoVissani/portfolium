@@ -49,7 +49,6 @@ class InvestmentsPage(QWidget):
         ThemeManager().changed.connect(self._apply_theme)
 
     def _apply_theme(self, _theme: str) -> None:
-        c = ThemeManager().colors()
         self._title_lbl.setStyleSheet(
             f"font-size: 12pt; font-weight: bold; color: {ThemeManager().colors()['text']};"
         )
