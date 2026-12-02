@@ -51,14 +51,12 @@ class InvestmentsPage(QWidget):
 
     def _apply_theme(self, _theme: str) -> None:
         c = ThemeManager().colors()
-        self.setStyleSheet(f"background-color: {c['bg_alt']}; border-radius: 8px;")
         self._title_lbl.setStyleSheet(
             f"font-size: 12pt; font-weight: bold; color: {ThemeManager().colors()['text']};"
         )
 
     def _build_ui(self) -> None:
         layout = QVBoxLayout(self)
-        layout.setSpacing(12)
         layout.setContentsMargins(16, 16, 16, 16)
 
         top = QHBoxLayout()
