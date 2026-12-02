@@ -36,7 +36,7 @@ class _FundProgressCard(QFrame):
         self._title_lbl.setStyleSheet("font-size: 11pt; font-weight: bold;")
         self._status_badge = QLabel()
         self._status_badge.setStyleSheet(
-            "border-radius: 6px; padding: 2px 8px; font-size: 8pt; font-weight: bold;"
+            f"border-radius: 6px; padding: 2px 8px; font-size: 8pt; font-weight: bold; color: {ThemeManager().colors()['text']};"
         )
         title_row.addWidget(self._title_lbl)
         title_row.addStretch()
@@ -120,11 +120,27 @@ class EmergencyFundPage(QWidget):
         super().__init__()
         self._ctrl = controller
         self._build_ui()
+        self._apply_theme(ThemeManager().current)
+        ThemeManager().changed.connect(self._apply_theme)
+
+
+    def _apply_theme(self, _theme: str) -> None:
+        c = ThemeManager().colors()
+        self._title_lbl.setStyleSheet(
+            f"font-size: 12pt; font-weight: bold; color: {c['text']};"
+        )
 
     def _build_ui(self) -> None:
         root = QVBoxLayout(self)
         root.setContentsMargins(16, 16, 16, 16)
         root.setSpacing(12)
+
+        lbl = QLabel("Emergency Fund")
+        lbl.setStyleSheet(
+            f"font-size: 12pt; font-weight: bold; color: {ThemeManager().colors()['text']};"
+        )
+        self._title_lbl = lbl
+        root.addWidget(lbl)
 
         kpi_row = QHBoxLayout()
         kpi_row.setSpacing(12)

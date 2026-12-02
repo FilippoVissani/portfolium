@@ -22,14 +22,15 @@ class AllocationChartWidget(QWidget):
         layout.setContentsMargins(4, 4, 4, 4)
         layout.setSpacing(0)
 
+        c = ThemeManager().colors()
+
         self._title_label = QLabel("Allocation")
         self._title_label.setAlignment(Qt.AlignCenter)
         self._title_label.setStyleSheet(
-            "font-size: 11pt; font-weight: bold; margin: 4px 0;"
+            f"font-size: 11pt; font-weight: bold; margin: 4px 0;color: {c['text']};"
         )
         layout.addWidget(self._title_label)
 
-        c = ThemeManager().colors()
         self._fig = Figure(facecolor=c["bg"])
         self._canvas = FigureCanvas(self._fig)
         self._canvas.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Expanding)
@@ -44,6 +45,9 @@ class AllocationChartWidget(QWidget):
     def update_data(self, allocation: Dict[str, float]) -> None:
         self._last_allocation = allocation
         c = ThemeManager().colors()
+        self._title_label.setStyleSheet(
+            f"font-size: 11pt; font-weight: bold; margin: 4px 0;color: {c['text']};"
+        )
         self._fig.clear()
         self._fig.set_facecolor(c["bg"])
         ax = self._fig.add_subplot(111)

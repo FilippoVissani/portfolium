@@ -67,7 +67,7 @@ class HistoricalChartWidget(QWidget):
         header = QHBoxLayout()
         self._header_title = QLabel("Historical Performance")
         self._header_title.setStyleSheet(
-            "font-size: 11pt; font-weight: bold; margin-left: 4px;"
+            f"font-size: 11pt; font-weight: bold; margin-left: 4px; color: {ThemeManager().colors()['text']};"
         )
         header.addWidget(self._header_title)
         header.addStretch()

@@ -46,7 +46,11 @@ class BaseAccountPage(QWidget):
         root.setSpacing(8)
 
         top = QHBoxLayout()
-        self._title_lbl = self._make_title()
+        lbl = QLabel("Base Account")
+        lbl.setStyleSheet(
+            f"font-size: 12pt; font-weight: bold; color: {ThemeManager().colors()['text']};"
+        )
+        self._title_lbl = lbl
         top.addWidget(self._title_lbl)
         top.addStretch()
         self._period_buttons: Dict[str, QPushButton] = {}
@@ -131,13 +135,6 @@ class BaseAccountPage(QWidget):
         self._sync_date_edits(start, end)
         self._on_custom_date_changed()
         self._on_theme_changed(ThemeManager().current)
-
-    def _make_title(self) -> QLabel:
-        lbl = QLabel("Base Account")
-        lbl.setStyleSheet(
-            f"font-size: 12pt; font-weight: bold; color: {ThemeManager().colors()['text']};"
-        )
-        return lbl
 
     def _on_theme_changed(self, _theme: str) -> None:
         c = ThemeManager().colors()

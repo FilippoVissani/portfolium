@@ -19,11 +19,11 @@ class SummaryBar(QFrame):
         layout.setSpacing(32)
 
         # App title
-        title_font = QFont()
-        title_font.setPointSize(14)
-        title_font.setBold(True)
-        self._title = QLabel("Portfolium")
-        self._title.setFont(title_font)
+        lbl = QLabel("Investments")
+        lbl.setStyleSheet(
+            f"font-size: 12pt; font-weight: bold; color: {ThemeManager().colors()['text']};"
+        )
+        self._title = lbl
 
         # Total value
         val_font = QFont()
@@ -43,15 +43,17 @@ class SummaryBar(QFrame):
         layout.addSpacing(16)
         layout.addWidget(self._gain_label)
 
-        self._apply_theme(ThemeManager().current)
+        self._apply_theme()
         ThemeManager().changed.connect(self._apply_theme)
 
-    def _apply_theme(self, theme: str) -> None:
+    def _apply_theme(self) -> None:
         c = ThemeManager().colors()
         self.setStyleSheet(
             f"SummaryBar {{ background-color: {c['bg_alt']}; border-radius: 8px; }}"
         )
-        self._title.setStyleSheet(f"color: {c['accent']};")
+        self._title.setStyleSheet(
+            f"font-size: 12pt; font-weight: bold; color: {c['text']};"
+        )
 
     def update_values(self, total: float, gain: float, gain_pct: float) -> None:
         c = ThemeManager().colors()
