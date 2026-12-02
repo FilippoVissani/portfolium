@@ -123,7 +123,6 @@ class EmergencyFundPage(QWidget):
         self._apply_theme(ThemeManager().current)
         ThemeManager().changed.connect(self._apply_theme)
 
-
     def _apply_theme(self, _theme: str) -> None:
         c = ThemeManager().colors()
         self._title_lbl.setStyleSheet(

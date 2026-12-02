@@ -28,7 +28,9 @@ class SummaryBar(QFrame):
         ThemeManager().changed.connect(self._apply_theme)
 
     def _apply_theme(self) -> None:
-        self.setStyleSheet("SummaryBar { background-color: transparent; border: none; }")
+        self.setStyleSheet(
+            "SummaryBar { background-color: transparent; border: none; }"
+        )
 
     def update_values(self, total: float, gain: float, gain_pct: float) -> None:
         c = ThemeManager().colors()
@@ -36,9 +38,7 @@ class SummaryBar(QFrame):
         color = c["green"] if gain >= 0 else c["red"]
         self._balance.set_value(f"€{total:,.2f}")
         self._gle.set_value(
-            f"<span style='color:{color}; font-weight:bold;'>"
-            f"{sign}€{gain:,.2f}"
-            f"</span>"
+            f"<span style='color:{color}; font-weight:bold;'>{sign}€{gain:,.2f}</span>"
         )
         self._glp.set_value(
             f"<span style='color:{color}; font-weight:bold;'>"

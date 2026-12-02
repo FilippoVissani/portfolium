@@ -2,7 +2,9 @@ from PySide6.QtCore import Qt, QThread, Signal
 from PySide6.QtWidgets import (
     QSplitter,
     QVBoxLayout,
-    QWidget, QHBoxLayout, QLabel,
+    QWidget,
+    QHBoxLayout,
+    QLabel,
 )
 
 from .allocation_chart import AllocationChartWidget
@@ -13,7 +15,6 @@ from ..theme import ThemeManager
 from ...controllers.portfolio_controller import (
     PortfolioController,
 )
-
 
 
 class _DataWorker(QThread):
@@ -38,9 +39,7 @@ class _DataWorker(QThread):
         )
 
 
-
 class InvestmentsPage(QWidget):
-
     def __init__(self, controller: PortfolioController) -> None:
         super().__init__()
         self._ctrl = controller
@@ -85,7 +84,6 @@ class InvestmentsPage(QWidget):
         # ── Historical performance chart ─────────────────────────────── #
         self._historical_chart = HistoricalChartWidget(self._ctrl)
         layout.addWidget(self._historical_chart, stretch=2)
-
 
     def refresh(self) -> None:
         if self._worker and self._worker.isRunning():
