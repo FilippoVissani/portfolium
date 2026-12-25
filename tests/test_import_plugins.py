@@ -14,7 +14,7 @@ from portfolium.services.import_plugins import (
 )
 
 
-EXAMPLE_CSV = Path(__file__).parents[1] / "example_data" / "example_bank_transactions.csv"
+EXAMPLE_CSV = Path(__file__).parents[1] / "example_yaml_transactions" / "example_bank_transactions.csv"
 
 
 def test_builtin_example_plugin_parses_cash_trades_and_row_errors():

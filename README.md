@@ -126,7 +126,7 @@ The console command previews by default and prints a fingerprint. Repeat the sam
 ```bash
 python -m portfolium import \
   --plugin example-csv \
-  --csv example_data/example_bank_transactions.csv \
+  --csv example_yaml_transactions/example_bank_transactions.csv \
   --target /path/to/your/investment-account.yaml \
   --exclude-row 5
 ```
@@ -136,7 +136,7 @@ Copy the printed fingerprint into a second invocation, keeping the plugin, files
 ```bash
 python -m portfolium import \
   --plugin example-csv \
-  --csv example_data/example_bank_transactions.csv \
+  --csv example_yaml_transactions/example_bank_transactions.csv \
   --target /path/to/your/investment-account.yaml \
   --exclude-row 5 \
   --confirm \
