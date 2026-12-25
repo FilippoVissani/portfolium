@@ -215,7 +215,7 @@ class MyBankPlugin:
 plugin = MyBankPlugin()
 ```
 
-This is only an interface illustration for an export whose `credit` column is a positive cash amount: replace the field mapping and transaction type with the bank's documented CSV semantics, and report rows whose meaning is unclear. The built-in `example-csv` plugin and `example_data/example_bank_transactions.csv` demonstrate cash and trade rows, CSV quoting, and row diagnostics. They are illustrative, not a real-bank integration.
+This is only an interface illustration for an export whose `credit` column is a positive cash amount: replace the field mapping and transaction type with the bank's documented CSV semantics, and report rows whose meaning is unclear. The built-in `example-csv` plugin and `example_csv_transactions/example_bank_transactions.csv` demonstrate cash and trade rows, CSV quoting, and row diagnostics. They are illustrative, not a real-bank integration.
 
 The source app and console launcher can load local pure-Python plugins. A frozen executable only guarantees dependencies bundled into that executable; it does not automatically include arbitrary packages installed in the system Python. Keep plugins self-contained or ensure their dependencies are available to the frozen runtime. Importing local CSVs itself requires no network service.
 

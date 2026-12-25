@@ -5,8 +5,12 @@ from datetime import datetime
 from decimal import Decimal, InvalidOperation
 from pathlib import Path
 
-from .import_plugins import NormalizedTransaction, ParseResult, ParsedTransaction, RowError
-
+from portfolium.services.import_plugins import (
+    NormalizedTransaction,
+    ParseResult,
+    ParsedTransaction,
+    RowError,
+)
 
 class ExampleCsvPlugin:
     api_version = 1

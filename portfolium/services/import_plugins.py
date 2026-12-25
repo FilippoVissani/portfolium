@@ -145,15 +145,6 @@ def discover_plugins(plugins_dir: Path | None = None) -> PluginRegistry:
     registry = PluginRegistry()
     candidates: list[tuple[object, str]] = []
 
-    try:
-        from .example_csv_plugin import plugin as example_plugin
-
-        candidates.append((example_plugin, "<built-in example>"))
-    except Exception as error:
-        registry.diagnostics.append(
-            PluginDiagnostic("<built-in example>", f"could not load plugin: {error}")
-        )
-
     if plugins_dir.is_dir():
         for path in sorted(plugins_dir.glob("*.py")):
             if path.name == "__init__.py":
