@@ -3,26 +3,23 @@ Entry point - run with:
     python -m portfolium [data_dir]
 """
 
-import sys
 import argparse
+import sys
 from pathlib import Path
 
-# Configure the matplotlib backend before any view imports pull it in
-import matplotlib
 
-matplotlib.use("QtAgg")
+def main(argv: list[str] | None = None) -> int:
+    arguments = list(sys.argv[1:] if argv is None else argv)
+    if arguments and arguments[0] == "import" and (
+        len(arguments) > 1 or not Path(arguments[0]).is_dir()
+    ):
+        from .cli import main as cli_main
 
-from PySide6.QtWidgets import QApplication, QFileDialog, QMessageBox
-
-from .services.yaml_loader import load_accounts_from_directory
-from .models.portfolio import Portfolio
-from .services.market_data import MarketDataService
-from .controllers.portfolio_controller import PortfolioController
-from .views.main_window import MainWindow
-from .views.theme import apply_dark_theme
+        return cli_main(arguments[1:])
+    return _run_desktop(arguments)
 
 
-def main() -> None:
+def _run_desktop(arguments: list[str]) -> int:
     parser = argparse.ArgumentParser(
         prog="portfolium",
         description="Portfolium - Personal Finance Manager",
@@ -32,9 +29,22 @@ def main() -> None:
         nargs="?",
         help="Directory containing YAML account files",
     )
-    args = parser.parse_args()
+    args = parser.parse_args(arguments)
 
-    app = QApplication(sys.argv)
+    import matplotlib
+
+    matplotlib.use("QtAgg")
+
+    from PySide6.QtWidgets import QApplication, QFileDialog, QMessageBox
+
+    from .services.yaml_loader import load_accounts_from_directory
+    from .models.portfolio import Portfolio
+    from .services.market_data import MarketDataService
+    from .controllers.portfolio_controller import PortfolioController
+    from .views.main_window import MainWindow
+    from .views.theme import apply_dark_theme
+
+    app = QApplication([sys.argv[0], *arguments])
     app.setApplicationName("Portfolium")
     apply_dark_theme(app)
 
@@ -80,13 +90,13 @@ def main() -> None:
 
     portfolio = Portfolio(accounts)
     market_data = MarketDataService()
-    controller = PortfolioController(portfolio, market_data)
+    controller = PortfolioController(portfolio, market_data, data_directory=data_dir)
 
     window = MainWindow(controller)
     window.show()
 
-    sys.exit(app.exec())
+    return app.exec()
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())
