@@ -89,7 +89,9 @@ class ImportDialog(QDialog):
         self.plugin_diagnostics.setMaximumHeight(72)
         layout.addWidget(self.plugin_diagnostics)
 
-        self.status_label = QLabel("Choose a CSV file and account, then preview the rows.")
+        self.status_label = QLabel(
+            "Choose a CSV file and account, then preview the rows."
+        )
         self.status_label.setWordWrap(True)
         layout.addWidget(self.status_label)
 
@@ -132,7 +134,8 @@ class ImportDialog(QDialog):
 
     def _populate_plugins(self) -> None:
         for plugin_id, plugin in sorted(
-            self.plugin_registry.plugins.items(), key=lambda item: item[1].display_name.lower()
+            self.plugin_registry.plugins.items(),
+            key=lambda item: item[1].display_name.lower(),
         ):
             self.plugin_combo.addItem(plugin.display_name, plugin_id)
         if self.plugin_registry.diagnostics:
@@ -156,7 +159,9 @@ class ImportDialog(QDialog):
                 self.target_combo.addItem(path.name, str(path))
         self.target_combo.currentIndexChanged.connect(self._mark_preview_dirty)
         if not self.target_combo.count():
-            self.status_label.setText("No account YAML files were found in the configured data directory.")
+            self.status_label.setText(
+                "No account YAML files were found in the configured data directory."
+            )
 
     def _choose_csv(self) -> None:
         path, _ = QFileDialog.getOpenFileName(
@@ -236,11 +241,13 @@ class ImportDialog(QDialog):
                 description = f"CSV row {match.earlier_source_row}"
             duplicates_by_row.setdefault(match.source_row, []).append(description)
 
-        display_rows = [
-            (row.source_row, "valid", row) for row in plan.rows
-        ] + [(error.source_row, "error", error) for error in plan.row_errors]
+        display_rows = [(row.source_row, "valid", row) for row in plan.rows] + [
+            (error.source_row, "error", error) for error in plan.row_errors
+        ]
         display_rows.sort(key=lambda item: (item[0], item[1]))
-        self._display_rows = [(kind, source_row) for source_row, kind, _ in display_rows]
+        self._display_rows = [
+            (kind, source_row) for source_row, kind, _ in display_rows
+        ]
 
         self.rows_table.blockSignals(True)
         self.rows_table.setRowCount(len(display_rows))
@@ -250,16 +257,16 @@ class ImportDialog(QDialog):
                 Qt.ItemIsEnabled | Qt.ItemIsSelectable | Qt.ItemIsUserCheckable
             )
             if kind == "valid":
-                checkbox_item.setCheckState(Qt.Checked if value.included else Qt.Unchecked)
+                checkbox_item.setCheckState(
+                    Qt.Checked if value.included else Qt.Unchecked
+                )
                 transaction = value.transaction
                 date_text = transaction.date.isoformat()
                 type_text = transaction.type
                 if transaction.amount is not None:
                     detail = f"{transaction.amount} — {transaction.description or ''}"
                 else:
-                    detail = (
-                        f"{transaction.quantity} × {transaction.symbol} @ {transaction.price}"
-                    )
+                    detail = f"{transaction.quantity} × {transaction.symbol} @ {transaction.price}"
                     if transaction.name:
                         detail += f" — {transaction.name}"
                 review = "; ".join(duplicates_by_row.get(source_row, [])) or "Ready"
@@ -289,16 +296,22 @@ class ImportDialog(QDialog):
         if item.column() == 0 and self.import_plan is not None:
             self._selection_dirty = True
             self.import_button.setEnabled(False)
-            self.status_label.setText("Selection changed; preview again to update the import plan.")
+            self.status_label.setText(
+                "Selection changed; preview again to update the import plan."
+            )
 
     def _commit(self) -> None:
         plan = self.import_plan
         if plan is None or self._selection_dirty:
-            QMessageBox.warning(self, "Import", "Preview the current selection before importing.")
+            QMessageBox.warning(
+                self, "Import", "Preview the current selection before importing."
+            )
             return
 
         unexcluded_errors = [
-            error for error in plan.row_errors if error.source_row not in plan.excluded_rows
+            error
+            for error in plan.row_errors
+            if error.source_row not in plan.excluded_rows
         ]
         if unexcluded_errors:
             rows = ", ".join(str(error.source_row) for error in unexcluded_errors)
@@ -341,7 +354,9 @@ class ImportDialog(QDialog):
             return
 
         try:
-            self.import_result = self.importer.commit(plan, allow_duplicates=allow_duplicates)
+            self.import_result = self.importer.commit(
+                plan, allow_duplicates=allow_duplicates
+            )
         except Exception as error:
             self.import_plan = None
             self._update_controls()

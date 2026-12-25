@@ -89,11 +89,16 @@ def test_cli_previews_without_writing_then_confirms_with_matching_fingerprint(
     assert main(arguments + ["--confirm", "--expect-preview", fingerprint]) == 0
     confirm_output = capsys.readouterr().out
     assert "Imported 1 transaction(s)" in confirm_output
-    assert len(yaml.safe_load(target_path.read_text(encoding="utf-8"))["transactions"]) == 1
+    assert (
+        len(yaml.safe_load(target_path.read_text(encoding="utf-8"))["transactions"])
+        == 1
+    )
     assert len(list(tmp_path.glob("*.yaml.bak"))) == 1
 
 
-def test_cli_refuses_confirmation_when_preview_fingerprint_changed(tmp_path: Path, capsys):
+def test_cli_refuses_confirmation_when_preview_fingerprint_changed(
+    tmp_path: Path, capsys
+):
     csv_path = _write_csv(
         tmp_path / "rows.csv",
         [["2025-01-02", "deposit", "15", "Pay", "income", "", "", "", "", ""]],
@@ -102,7 +107,9 @@ def test_cli_refuses_confirmation_when_preview_fingerprint_changed(tmp_path: Pat
     arguments = _args(csv_path, target_path, tmp_path / "plugins")
     assert main(arguments) == 0
     fingerprint = _fingerprint(capsys.readouterr().out)
-    target_path.write_text(target_path.read_text(encoding="utf-8") + "# changed\n", encoding="utf-8")
+    target_path.write_text(
+        target_path.read_text(encoding="utf-8") + "# changed\n", encoding="utf-8"
+    )
 
     assert main(arguments + ["--confirm", "--expect-preview", fingerprint]) == 3
     assert "nothing was written" in capsys.readouterr().out
@@ -137,7 +144,10 @@ def test_cli_requires_explicit_duplicate_inclusion(tmp_path: Path, capsys):
         )
         == 0
     )
-    assert len(yaml.safe_load(target_path.read_text(encoding="utf-8"))["transactions"]) == 2
+    assert (
+        len(yaml.safe_load(target_path.read_text(encoding="utf-8"))["transactions"])
+        == 2
+    )
 
 
 def test_cli_invalid_rows_must_be_excluded_for_confirmation(tmp_path: Path, capsys):
@@ -157,10 +167,12 @@ def test_cli_invalid_rows_must_be_excluded_for_confirmation(tmp_path: Path, caps
     excluded_arguments = arguments + ["--exclude-row", "3"]
     assert main(excluded_arguments) == 0
     fingerprint = _fingerprint(capsys.readouterr().out)
-    assert main(
-        excluded_arguments + ["--confirm", "--expect-preview", fingerprint]
-    ) == 0
-    transactions = yaml.safe_load(target_path.read_text(encoding="utf-8"))["transactions"]
+    assert (
+        main(excluded_arguments + ["--confirm", "--expect-preview", fingerprint]) == 0
+    )
+    transactions = yaml.safe_load(target_path.read_text(encoding="utf-8"))[
+        "transactions"
+    ]
     assert len(transactions) == 1
 
 
@@ -181,7 +193,9 @@ def test_cli_rejects_confirmation_without_expected_fingerprint():
     assert error.value.code == 2
 
 
-def test_module_dispatches_import_subcommand_without_desktop_startup(monkeypatch, tmp_path: Path):
+def test_module_dispatches_import_subcommand_without_desktop_startup(
+    monkeypatch, tmp_path: Path
+):
     monkeypatch.chdir(tmp_path)
     received = []
     monkeypatch.setattr(

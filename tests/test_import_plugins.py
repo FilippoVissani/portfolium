@@ -14,7 +14,11 @@ from portfolium.services.import_plugins import (
 )
 
 
-EXAMPLE_CSV = Path(__file__).parents[1] / "example_yaml_transactions" / "example_bank_transactions.csv"
+EXAMPLE_CSV = (
+    Path(__file__).parents[1]
+    / "example_yaml_transactions"
+    / "example_bank_transactions.csv"
+)
 
 
 def test_builtin_example_plugin_parses_cash_trades_and_row_errors():
@@ -83,13 +87,24 @@ def test_discovery_reports_invalid_and_duplicate_external_plugins(tmp_path: Path
     assert "bad-version" not in registry.plugins
     assert "duplicate" not in registry.plugins
     assert "example-csv" in registry.plugins
-    assert any("unsupported plugin API version" in item.message for item in registry.diagnostics)
+    assert any(
+        "unsupported plugin API version" in item.message
+        for item in registry.diagnostics
+    )
     assert any("non-empty string id" in item.message for item in registry.diagnostics)
-    assert sum("duplicate plugin id 'duplicate'" in item.message for item in registry.diagnostics) == 2
+    assert (
+        sum(
+            "duplicate plugin id 'duplicate'" in item.message
+            for item in registry.diagnostics
+        )
+        == 2
+    )
 
 
 def test_discovery_reports_module_load_failures(tmp_path: Path):
-    (tmp_path / "broken.py").write_text("raise RuntimeError('broken module')\n", encoding="utf-8")
+    (tmp_path / "broken.py").write_text(
+        "raise RuntimeError('broken module')\n", encoding="utf-8"
+    )
 
     registry = discover_plugins(tmp_path)
 
@@ -111,10 +126,7 @@ def test_reference_parser_reports_missing_headers(tmp_path: Path):
 def test_reference_parser_keeps_physical_row_numbers_after_blank_lines(tmp_path: Path):
     csv_path = tmp_path / "blank_lines.csv"
     csv_path.write_text(
-        "date,type,amount\n"
-        "2025-01-01,deposit,1\n"
-        "\n"
-        "not-a-date,deposit,2\n",
+        "date,type,amount\n2025-01-01,deposit,1\n\nnot-a-date,deposit,2\n",
         encoding="utf-8",
     )
     plugin = discover_plugins().plugins["example-csv"]

@@ -12,6 +12,7 @@ from portfolium.services.import_plugins import (
     RowError,
 )
 
+
 class ExampleCsvPlugin:
     api_version = 1
     id = "example-csv"
@@ -33,7 +34,9 @@ class ExampleCsvPlugin:
 
             headers = [header.strip() for header in raw_headers]
             if len(headers) != len(set(headers)):
-                return ParseResult(errors=(RowError(1, "CSV header names must be unique"),))
+                return ParseResult(
+                    errors=(RowError(1, "CSV header names must be unique"),)
+                )
             missing_headers = required_headers - set(headers)
             if missing_headers:
                 missing = ", ".join(sorted(missing_headers))
@@ -86,7 +89,9 @@ class ExampleCsvPlugin:
 
         transaction_type = (text("type") or "").lower()
         if transaction_type not in {"deposit", "withdrawal", "asset_buy", "asset_sell"}:
-            raise ValueError(f"unsupported transaction type: {transaction_type or '(empty)'}")
+            raise ValueError(
+                f"unsupported transaction type: {transaction_type or '(empty)'}"
+            )
 
         def decimal(field: str, *, required: bool = False) -> Decimal | None:
             value = text(field)

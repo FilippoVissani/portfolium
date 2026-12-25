@@ -137,7 +137,10 @@ def _validate_transaction(
 ) -> str | None:
     if not isinstance(transaction.date, date) or isinstance(transaction.date, datetime):
         return "date must be a calendar date"
-    if not isinstance(transaction.type, str) or transaction.type not in TRANSACTION_TYPES:
+    if (
+        not isinstance(transaction.type, str)
+        or transaction.type not in TRANSACTION_TYPES
+    ):
         return f"unsupported transaction type: {transaction.type!r}"
 
     for field in ("description", "category", "symbol", "name"):
@@ -222,7 +225,9 @@ def _canonical_transaction(
             quantity=Decimal(str(transaction.quantity))
             if transaction.quantity is not None
             else None,
-            price=Decimal(str(transaction.price)) if transaction.price is not None else None,
+            price=Decimal(str(transaction.price))
+            if transaction.price is not None
+            else None,
             commission=Decimal(str(transaction.commission))
             if transaction.commission is not None
             else None,
@@ -290,9 +295,9 @@ def _to_yaml_transaction(
         raw["quantity"] = float(transaction.quantity)
         raw["price"] = float(transaction.price)
         if transaction.commission is not None:
-            raw["fees" if account_type in {"planned", "emergency"} else "commission"] = (
-                float(transaction.commission)
-            )
+            raw[
+                "fees" if account_type in {"planned", "emergency"} else "commission"
+            ] = float(transaction.commission)
 
     return raw
 
@@ -301,7 +306,9 @@ def _read_validated_target(target_path: Path) -> tuple[Path, bytes, dict, Accoun
     try:
         resolved = Path(target_path).resolve(strict=True)
     except OSError as error:
-        raise ImportPreviewError(f"account YAML does not exist: {target_path}") from error
+        raise ImportPreviewError(
+            f"account YAML does not exist: {target_path}"
+        ) from error
     if not resolved.is_file() or resolved.suffix != ".yaml":
         raise ImportPreviewError("target must be an existing .yaml account file")
 
@@ -314,12 +321,16 @@ def _read_validated_target(target_path: Path) -> tuple[Path, bytes, dict, Accoun
     except ImportPreviewError:
         raise
     except Exception as error:
-        raise ImportPreviewError(f"could not load target account YAML: {error}") from error
+        raise ImportPreviewError(
+            f"could not load target account YAML: {error}"
+        ) from error
 
     if not isinstance(raw_data, dict):
         raise ImportPreviewError("account YAML must contain a mapping")
     transactions = raw_data.get("transactions", [])
-    if not isinstance(transactions, list) or not all(isinstance(item, dict) for item in transactions):
+    if not isinstance(transactions, list) or not all(
+        isinstance(item, dict) for item in transactions
+    ):
         raise ImportPreviewError("account YAML transactions must be a list of mappings")
     if account.type not in ACCOUNT_TYPES:
         raise ImportPreviewError(f"unsupported target account type: {account.type!r}")
@@ -327,9 +338,7 @@ def _read_validated_target(target_path: Path) -> tuple[Path, bytes, dict, Accoun
 
 
 def _backup_path(target_path: Path, timestamp: str, attempt: int) -> Path:
-    return target_path.with_name(
-        f"{target_path.name}.{timestamp}.{attempt}.yaml.bak"
-    )
+    return target_path.with_name(f"{target_path.name}.{timestamp}.{attempt}.yaml.bak")
 
 
 def _write_backup(target_path: Path, content: bytes, mode: int) -> Path:
@@ -383,7 +392,9 @@ def _write_atomic(
                 "account YAML changed since preview; create a new preview"
             ) from error
         if _sha256(current_bytes) != expected_target_fingerprint:
-            raise StaleImportPlanError("account YAML changed since preview; create a new preview")
+            raise StaleImportPlanError(
+                "account YAML changed since preview; create a new preview"
+            )
         os.replace(temporary_path, target_path)
     finally:
         try:
@@ -412,14 +423,18 @@ class TransactionImporter:
     ) -> ImportPlan:
         excluded = frozenset(excluded_rows)
         if any(type(row) is not int or row < 1 for row in excluded):
-            raise ImportPreviewError("excluded source row numbers must be positive integers")
+            raise ImportPreviewError(
+                "excluded source row numbers must be positive integers"
+            )
 
         registry = self.plugin_registry or discover_plugins(self.plugins_dir)
         plugin = registry.plugins.get(plugin_id)
         if plugin is None:
             details = "; ".join(item.message for item in registry.diagnostics)
             suffix = f" Plugin diagnostics: {details}" if details else ""
-            raise ImportPreviewError(f"unknown or unavailable plugin {plugin_id!r}.{suffix}")
+            raise ImportPreviewError(
+                f"unknown or unavailable plugin {plugin_id!r}.{suffix}"
+            )
 
         csv_path = Path(csv_path).resolve()
         try:
@@ -431,9 +446,13 @@ class TransactionImporter:
         except OSError as error:
             raise ImportPreviewError(f"could not read CSV file: {error}") from error
 
-        resolved_target, original_bytes, _, account = _read_validated_target(Path(target_path))
+        resolved_target, original_bytes, _, account = _read_validated_target(
+            Path(target_path)
+        )
         if account.type not in ACCOUNT_TYPES:
-            raise ImportPreviewError(f"unsupported target account type: {account.type!r}")
+            raise ImportPreviewError(
+                f"unsupported target account type: {account.type!r}"
+            )
 
         row_errors = list(parse_result.errors)
         valid_rows: list[ImportPreviewRow] = []
@@ -470,7 +489,9 @@ class TransactionImporter:
                 )
             for earlier_source_row in seen_csv_rows.get(key, []):
                 duplicate_matches.append(
-                    DuplicateMatch(row.source_row, earlier_source_row=earlier_source_row)
+                    DuplicateMatch(
+                        row.source_row, earlier_source_row=earlier_source_row
+                    )
                 )
             seen_csv_rows.setdefault(key, []).append(row.source_row)
 
@@ -480,7 +501,10 @@ class TransactionImporter:
             "target_fingerprint": target_fingerprint,
             "excluded_rows": sorted(excluded),
             "selected": [
-                {"source_row": row.source_row, "transaction": _normalized_payload(row.transaction)}
+                {
+                    "source_row": row.source_row,
+                    "transaction": _normalized_payload(row.transaction),
+                }
                 for row in valid_rows
                 if row.included
             ],
@@ -490,9 +514,9 @@ class TransactionImporter:
             ],
         }
         fingerprint = _sha256(
-            json.dumps(fingerprint_payload, sort_keys=True, separators=(",", ":")).encode(
-                "utf-8"
-            )
+            json.dumps(
+                fingerprint_payload, sort_keys=True, separators=(",", ":")
+            ).encode("utf-8")
         )
         return ImportPlan(
             plugin_id=plugin_id,
@@ -512,11 +536,15 @@ class TransactionImporter:
             raise ImportCommitError("commit requires an ImportPlan created by preview")
 
         unexcluded_errors = [
-            error for error in plan.row_errors if error.source_row not in plan.excluded_rows
+            error
+            for error in plan.row_errors
+            if error.source_row not in plan.excluded_rows
         ]
         if unexcluded_errors:
             rows = ", ".join(str(error.source_row) for error in unexcluded_errors)
-            raise ImportCommitError(f"invalid rows must be excluded before import: {rows}")
+            raise ImportCommitError(
+                f"invalid rows must be excluded before import: {rows}"
+            )
         selected_rows = [row for row in plan.rows if row.included]
         if not selected_rows:
             raise ImportCommitError("no valid transactions are selected for import")
@@ -530,9 +558,13 @@ class TransactionImporter:
                 "account YAML changed since preview; create a new preview"
             ) from error
         except OSError as error:
-            raise ImportPersistenceError(f"could not read target YAML: {error}") from error
+            raise ImportPersistenceError(
+                f"could not read target YAML: {error}"
+            ) from error
         if _sha256(current_bytes) != plan.target_fingerprint:
-            raise StaleImportPlanError("account YAML changed since preview; create a new preview")
+            raise StaleImportPlanError(
+                "account YAML changed since preview; create a new preview"
+            )
 
         try:
             raw_data = yaml.safe_load(current_bytes.decode("utf-8"))
@@ -542,7 +574,8 @@ class TransactionImporter:
             if not isinstance(transactions, list):
                 raise ImportCommitError("account YAML transactions must be a list")
             raw_data["transactions"] = transactions + [
-                _to_yaml_transaction(row.transaction, plan.account_type) for row in selected_rows
+                _to_yaml_transaction(row.transaction, plan.account_type)
+                for row in selected_rows
             ]
             replacement_bytes = yaml.safe_dump(
                 raw_data, sort_keys=False, allow_unicode=True
@@ -551,19 +584,27 @@ class TransactionImporter:
         except ImportCommitError:
             raise
         except Exception as error:
-            raise ImportPersistenceError(f"could not prepare updated account YAML: {error}") from error
+            raise ImportPersistenceError(
+                f"could not prepare updated account YAML: {error}"
+            ) from error
 
         try:
             backup_path = _write_backup(plan.target_path, current_bytes, mode)
         except OSError as error:
-            raise ImportPersistenceError(f"could not create account backup: {error}") from error
+            raise ImportPersistenceError(
+                f"could not create account backup: {error}"
+            ) from error
 
         try:
-            _write_atomic(plan.target_path, replacement_bytes, plan.target_fingerprint, mode)
+            _write_atomic(
+                plan.target_path, replacement_bytes, plan.target_fingerprint, mode
+            )
         except StaleImportPlanError:
             raise
         except OSError as error:
-            raise ImportPersistenceError(f"could not replace account YAML: {error}") from error
+            raise ImportPersistenceError(
+                f"could not replace account YAML: {error}"
+            ) from error
 
         return ImportResult(
             target_path=plan.target_path,

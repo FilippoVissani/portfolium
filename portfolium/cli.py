@@ -18,7 +18,9 @@ def _build_parser() -> argparse.ArgumentParser:
     )
     parser.add_argument("--plugin", required=True, help="Discovered plugin ID")
     parser.add_argument("--csv", required=True, type=Path, help="Input CSV file")
-    parser.add_argument("--target", required=True, type=Path, help="Existing account YAML file")
+    parser.add_argument(
+        "--target", required=True, type=Path, help="Existing account YAML file"
+    )
     parser.add_argument(
         "--plugins-dir",
         type=Path,
@@ -77,7 +79,9 @@ def _print_plan(plan: ImportPlan) -> None:
     if plan.row_errors:
         print("Row errors:")
         for error in plan.row_errors:
-            state = "excluded" if error.source_row in plan.excluded_rows else "not excluded"
+            state = (
+                "excluded" if error.source_row in plan.excluded_rows else "not excluded"
+            )
             print(f"  row {error.source_row} [{state}]: {error.message}")
 
     if plan.duplicate_matches:
@@ -109,7 +113,10 @@ def main(argv: Sequence[str] | None = None) -> int:
         parser.error("--include-duplicates can only be used with --confirm")
 
     try:
-        from .services.transaction_importer import TransactionImportError, TransactionImporter
+        from .services.transaction_importer import (
+            TransactionImportError,
+            TransactionImporter,
+        )
     except ImportError as error:
         print(f"ERROR: a required import dependency is unavailable: {error}")
         return 1

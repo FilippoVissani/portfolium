@@ -40,7 +40,9 @@ def test_investments_page_discards_old_worker_result_after_reload(qtbot, monkeyp
     monkeypatch.setattr(page._historical_chart, "refresh", lambda: None)
     updated_values = []
     monkeypatch.setattr(
-        page._summary_bar, "update_values", lambda *values: updated_values.append(values)
+        page._summary_bar,
+        "update_values",
+        lambda *values: updated_values.append(values),
     )
 
     page.refresh()

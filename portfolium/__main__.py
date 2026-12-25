@@ -10,8 +10,10 @@ from pathlib import Path
 
 def main(argv: list[str] | None = None) -> int:
     arguments = list(sys.argv[1:] if argv is None else argv)
-    if arguments and arguments[0] == "import" and (
-        len(arguments) > 1 or not Path(arguments[0]).is_dir()
+    if (
+        arguments
+        and arguments[0] == "import"
+        and (len(arguments) > 1 or not Path(arguments[0]).is_dir())
     ):
         from .cli import main as cli_main
 

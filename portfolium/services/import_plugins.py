@@ -111,9 +111,10 @@ def _plugin_contract_error(plugin: object) -> str | None:
 
 
 def _load_external_plugin(path: Path) -> object:
-    module_name = "portfolium_import_plugin_" + hashlib.sha256(
-        str(path.resolve()).encode("utf-8")
-    ).hexdigest()[:16]
+    module_name = (
+        "portfolium_import_plugin_"
+        + hashlib.sha256(str(path.resolve()).encode("utf-8")).hexdigest()[:16]
+    )
     spec = importlib.util.spec_from_file_location(module_name, path)
     if spec is None or spec.loader is None:
         raise ImportError("could not create a module loader")
@@ -189,7 +190,9 @@ def parse_with_plugin(plugin: CsvImportPlugin, csv_path: Path) -> ParseResult:
     try:
         result = plugin.parse(Path(csv_path))
     except Exception as error:
-        raise PluginExecutionError(f"plugin {plugin.id!r} failed to parse CSV: {error}") from error
+        raise PluginExecutionError(
+            f"plugin {plugin.id!r} failed to parse CSV: {error}"
+        ) from error
 
     if not isinstance(result, ParseResult):
         raise PluginExecutionError(

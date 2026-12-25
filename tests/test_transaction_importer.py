@@ -54,7 +54,11 @@ def _write_account(
     }
     if account_type == "planned":
         data["plannedExpenses"] = [
-            {"name": "Goal", "expirationDate": date(2030, 1, 1), "estimatedAmount": 50.0}
+            {
+                "name": "Goal",
+                "expirationDate": date(2030, 1, 1),
+                "estimatedAmount": 50.0,
+            }
         ]
     if account_type == "emergency":
         data["targetCapital"] = 5000.0
@@ -64,13 +68,37 @@ def _write_account(
 
 
 @pytest.mark.parametrize("account_type", ["base", "investment", "planned", "emergency"])
-def test_cash_transactions_round_trip_for_every_account_type(tmp_path: Path, account_type: str):
+def test_cash_transactions_round_trip_for_every_account_type(
+    tmp_path: Path, account_type: str
+):
     target_path = _write_account(tmp_path, account_type)
     csv_path = _write_csv(
         tmp_path,
         [
-            ["2025-01-02", "deposit", "100.25", "Monthly contribution", "income", "", "", "", "", ""],
-            ["2025-01-03", "withdrawal", "20.25", "Small expense", "food", "", "", "", "", ""],
+            [
+                "2025-01-02",
+                "deposit",
+                "100.25",
+                "Monthly contribution",
+                "income",
+                "",
+                "",
+                "",
+                "",
+                "",
+            ],
+            [
+                "2025-01-03",
+                "withdrawal",
+                "20.25",
+                "Small expense",
+                "food",
+                "",
+                "",
+                "",
+                "",
+                "",
+            ],
         ],
     )
     target_path.chmod(0o640)
@@ -79,24 +107,38 @@ def test_cash_transactions_round_trip_for_every_account_type(tmp_path: Path, acc
     importer = TransactionImporter()
     plan = importer.preview("example-csv", csv_path, target_path)
     assert not plan.row_errors
-    assert plan.fingerprint == importer.preview("example-csv", csv_path, target_path).fingerprint
+    assert (
+        plan.fingerprint
+        == importer.preview("example-csv", csv_path, target_path).fingerprint
+    )
 
     result = importer.commit(plan)
 
     account = load_account(target_path)
-    assert [transaction.type for transaction in account.transactions] == ["deposit", "withdrawal"]
+    assert [transaction.type for transaction in account.transactions] == [
+        "deposit",
+        "withdrawal",
+    ]
     if account_type == "base":
-        assert [transaction.amount for transaction in account.transactions] == [100.25, -20.25]
+        assert [transaction.amount for transaction in account.transactions] == [
+            100.25,
+            -20.25,
+        ]
     else:
-        assert [transaction.amount for transaction in account.transactions] == [100.25, 20.25]
-    assert Portfolio([account]).get_account_cash_balance(account) == pytest.approx(1080.0)
+        assert [transaction.amount for transaction in account.transactions] == [
+            100.25,
+            20.25,
+        ]
+    assert Portfolio([account]).get_account_cash_balance(account) == pytest.approx(
+        1080.0
+    )
     assert target_path.stat().st_mode & 0o777 == 0o640
     assert result.imported_rows == (2, 3)
     assert result.backup_path.name.endswith(".yaml.bak")
     assert result.backup_path.read_bytes() == original_bytes
-    assert yaml.safe_load(target_path.read_text(encoding="utf-8"))["customMetadata"] == {
-        "keep": "this value"
-    }
+    assert yaml.safe_load(target_path.read_text(encoding="utf-8"))[
+        "customMetadata"
+    ] == {"keep": "this value"}
 
 
 @pytest.mark.parametrize("account_type", ["investment", "planned", "emergency"])
@@ -107,8 +149,30 @@ def test_asset_transactions_round_trip_and_update_cash_and_holdings(
     csv_path = _write_csv(
         tmp_path,
         [
-            ["2025-01-02", "asset_buy", "", "Opening buy", "", "VT", "Global ETF", "2", "10", "1"],
-            ["2025-01-03", "asset_sell", "", "Partial sale", "", "VT", "Global ETF", "1", "12", "0.5"],
+            [
+                "2025-01-02",
+                "asset_buy",
+                "",
+                "Opening buy",
+                "",
+                "VT",
+                "Global ETF",
+                "2",
+                "10",
+                "1",
+            ],
+            [
+                "2025-01-03",
+                "asset_sell",
+                "",
+                "Partial sale",
+                "",
+                "VT",
+                "Global ETF",
+                "1",
+                "12",
+                "0.5",
+            ],
         ],
     )
     importer = TransactionImporter()
@@ -121,9 +185,17 @@ def test_asset_transactions_round_trip_and_update_cash_and_holdings(
     portfolio = Portfolio([account])
     assert portfolio.get_account_cash_balance(account) == pytest.approx(990.5)
     assert portfolio.get_account_holdings(account)["VT"].quantity == pytest.approx(1.0)
-    stored_transactions = yaml.safe_load(target_path.read_text(encoding="utf-8"))["transactions"]
-    assert stored_transactions[0]["ticker" if account_type != "investment" else "symbol"] == "VT"
-    assert stored_transactions[0]["fees" if account_type != "investment" else "commission"] == 1.0
+    stored_transactions = yaml.safe_load(target_path.read_text(encoding="utf-8"))[
+        "transactions"
+    ]
+    assert (
+        stored_transactions[0]["ticker" if account_type != "investment" else "symbol"]
+        == "VT"
+    )
+    assert (
+        stored_transactions[0]["fees" if account_type != "investment" else "commission"]
+        == 1.0
+    )
     assert account.transactions[0].name == "Global ETF"
 
 
@@ -132,8 +204,30 @@ def test_base_account_asset_rows_must_be_excluded_before_commit(tmp_path: Path):
     csv_path = _write_csv(
         tmp_path,
         [
-            ["2025-01-02", "deposit", "100", "Valid deposit", "income", "", "", "", "", ""],
-            ["2025-01-03", "asset_buy", "", "Unsupported trade", "", "VT", "ETF", "1", "10", "0"],
+            [
+                "2025-01-02",
+                "deposit",
+                "100",
+                "Valid deposit",
+                "income",
+                "",
+                "",
+                "",
+                "",
+                "",
+            ],
+            [
+                "2025-01-03",
+                "asset_buy",
+                "",
+                "Unsupported trade",
+                "",
+                "VT",
+                "ETF",
+                "1",
+                "10",
+                "0",
+            ],
         ],
     )
     importer = TransactionImporter()
@@ -144,7 +238,9 @@ def test_base_account_asset_rows_must_be_excluded_before_commit(tmp_path: Path):
     with pytest.raises(ImportCommitError, match="invalid rows must be excluded"):
         importer.commit(plan)
 
-    excluded_plan = importer.preview("example-csv", csv_path, target_path, excluded_rows={3})
+    excluded_plan = importer.preview(
+        "example-csv", csv_path, target_path, excluded_rows={3}
+    )
     result = importer.commit(excluded_plan)
     assert result.imported_rows == (2,)
     assert len(load_account(target_path).transactions) == 1
@@ -161,7 +257,18 @@ def test_duplicate_warnings_include_existing_and_earlier_csv_matches(tmp_path: P
     csv_path = _write_csv(
         tmp_path,
         [
-            ["2025-01-02", "withdrawal", "10", "Coffee, lunch", "food", "", "", "", "", ""],
+            [
+                "2025-01-02",
+                "withdrawal",
+                "10",
+                "Coffee, lunch",
+                "food",
+                "",
+                "",
+                "",
+                "",
+                "",
+            ],
             ["2025-01-04", "deposit", "5", "Refund", "other", "", "", "", "", ""],
             ["2025-01-04", "deposit", "5", "Refund", "other", "", "", "", "", ""],
         ],
@@ -210,7 +317,9 @@ def test_target_change_after_preview_is_rejected_without_backup(tmp_path: Path):
     )
     importer = TransactionImporter()
     plan = importer.preview("example-csv", csv_path, target_path)
-    target_path.write_text(target_path.read_text(encoding="utf-8") + "# changed\n", encoding="utf-8")
+    target_path.write_text(
+        target_path.read_text(encoding="utf-8") + "# changed\n", encoding="utf-8"
+    )
 
     with pytest.raises(StaleImportPlanError, match="changed since preview"):
         importer.commit(plan)
@@ -230,13 +339,17 @@ def test_backup_failure_does_not_claim_import_success(tmp_path: Path, monkeypatc
     def fail_backup(*args, **kwargs):
         raise OSError("backup denied")
 
-    monkeypatch.setattr("portfolium.services.transaction_importer._write_backup", fail_backup)
+    monkeypatch.setattr(
+        "portfolium.services.transaction_importer._write_backup", fail_backup
+    )
     with pytest.raises(ImportPersistenceError, match="could not create account backup"):
         importer.commit(plan)
     assert target_path.read_bytes() == original_bytes
 
 
-def test_atomic_write_failure_keeps_original_and_created_backup(tmp_path: Path, monkeypatch):
+def test_atomic_write_failure_keeps_original_and_created_backup(
+    tmp_path: Path, monkeypatch
+):
     target_path = _write_account(tmp_path, "base")
     original_bytes = target_path.read_bytes()
     csv_path = _write_csv(
@@ -249,7 +362,9 @@ def test_atomic_write_failure_keeps_original_and_created_backup(tmp_path: Path, 
     def fail_replace(*args, **kwargs):
         raise OSError("disk write failed")
 
-    monkeypatch.setattr("portfolium.services.transaction_importer._write_atomic", fail_replace)
+    monkeypatch.setattr(
+        "portfolium.services.transaction_importer._write_atomic", fail_replace
+    )
     with pytest.raises(ImportPersistenceError, match="could not replace account YAML"):
         importer.commit(plan)
     assert target_path.read_bytes() == original_bytes

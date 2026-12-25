@@ -145,7 +145,9 @@ class TestPortfolioController:
         controller.reload_portfolio()
 
         assert controller.portfolio is not sample_portfolio
-        assert [account.name for account in controller.portfolio.accounts] == ["Reloaded"]
+        assert [account.name for account in controller.portfolio.accounts] == [
+            "Reloaded"
+        ]
         assert controller.portfolio_generation == previous_generation + 1
         assert controller._prices == {}
         assert controller._prev_closes == {}

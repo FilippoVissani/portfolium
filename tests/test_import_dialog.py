@@ -93,7 +93,10 @@ def test_invalid_rows_require_explicit_exclusion_and_import_success(
 
     assert dialog.import_result is not None
     assert dialog.import_result.imported_rows == (2,)
-    assert len(yaml.safe_load(target_path.read_text(encoding="utf-8"))["transactions"]) == 1
+    assert (
+        len(yaml.safe_load(target_path.read_text(encoding="utf-8"))["transactions"])
+        == 1
+    )
 
 
 def test_possible_duplicates_require_acknowledgment_and_cancel_writes_nothing(
@@ -108,7 +111,12 @@ def test_possible_duplicates_require_acknowledgment_and_cancel_writes_nothing(
     dialog, target_path = _make_dialog(
         tmp_path,
         qtbot,
-        {"name": "Base", "type": "base", "initialBalance": 0, "transactions": [existing]},
+        {
+            "name": "Base",
+            "type": "base",
+            "initialBalance": 0,
+            "transactions": [existing],
+        },
         [["2025-01-02", "deposit", "10", "Deposit", "income", "", "", "", "", ""]],
     )
     original_bytes = target_path.read_bytes()
@@ -129,7 +137,9 @@ def test_possible_duplicates_require_acknowledgment_and_cancel_writes_nothing(
     assert dialog.import_result is None
 
 
-def test_reload_failure_is_reported_as_post_write_failure(qtbot, tmp_path: Path, monkeypatch):
+def test_reload_failure_is_reported_as_post_write_failure(
+    qtbot, tmp_path: Path, monkeypatch
+):
     window = MainWindow.__new__(MainWindow)
     QMainWindow.__init__(window)
     qtbot.addWidget(window)
@@ -158,17 +168,23 @@ def test_reload_failure_is_reported_as_post_write_failure(qtbot, tmp_path: Path,
     window.close()
 
 
-def test_successful_reload_refreshes_pages_after_import(qtbot, tmp_path: Path, monkeypatch):
+def test_successful_reload_refreshes_pages_after_import(
+    qtbot, tmp_path: Path, monkeypatch
+):
     window = MainWindow.__new__(MainWindow)
     QMainWindow.__init__(window)
     qtbot.addWidget(window)
     reload_calls = []
     refresh_calls = []
     information = []
-    window.controller = SimpleNamespace(reload_portfolio=lambda: reload_calls.append(True))
+    window.controller = SimpleNamespace(
+        reload_portfolio=lambda: reload_calls.append(True)
+    )
     window._status = SimpleNamespace(showMessage=lambda _message: None)
     window._refresh = lambda: refresh_calls.append(True)
-    monkeypatch.setattr(QMessageBox, "information", lambda *args: information.append(args))
+    monkeypatch.setattr(
+        QMessageBox, "information", lambda *args: information.append(args)
+    )
 
     window._handle_import_result(
         ImportResult(
