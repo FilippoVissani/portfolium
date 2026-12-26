@@ -57,6 +57,9 @@ def _make_dialog(
         plugin_registry=plugin_registry,
     )
     qtbot.addWidget(dialog)
+    example_plugin_index = dialog.plugin_combo.findData("example-csv")
+    assert example_plugin_index >= 0
+    dialog.plugin_combo.setCurrentIndex(example_plugin_index)
     dialog.csv_path_edit.setText(str(csv_path))
     return dialog, target_path
 
