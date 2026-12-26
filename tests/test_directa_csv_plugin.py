@@ -110,7 +110,10 @@ def test_directa_plugin_parses_metadata_comma_decimals_and_trades(
     [
         (_row("Dividendo"), "unsupported operation type"),
         (_row(amount="123,45"), "Acquisto must have a negative Importo euro"),
-        (_row("Vendita", amount="-123,45"), "Vendita must have a positive Importo euro"),
+        (
+            _row("Vendita", amount="-123,45"),
+            "Vendita must have a positive Importo euro",
+        ),
         (_row(ticker=""), "Ticker is required"),
         (_row(transaction_date="2026-11-16"), "DD-MM-YYYY"),
         (_row(quantity="0"), "Quantità must be greater than zero"),
@@ -147,7 +150,9 @@ def test_directa_plugin_reports_missing_duplicate_and_malformed_input(
     malformed_path = tmp_path / "malformed.csv"
     with malformed_path.open("w", encoding="utf-8", newline="") as csv_file:
         csv.writer(csv_file, delimiter=";").writerow(HEADERS)
-        csv_file.write('16-11-2026;16-11-2026;Acquisto;EXAMPLE;;;;2;-123,45;"unterminated\n')
+        csv_file.write(
+            '16-11-2026;16-11-2026;Acquisto;EXAMPLE;;;;2;-123,45;"unterminated\n'
+        )
 
     missing = parse_with_plugin(plugin, missing_path)
     duplicate = parse_with_plugin(plugin, duplicate_path)
