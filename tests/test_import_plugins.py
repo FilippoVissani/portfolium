@@ -16,13 +16,15 @@ from portfolium.services.import_plugins import (
 
 EXAMPLE_CSV = (
     Path(__file__).parents[1]
-    / "example_yaml_transactions"
+    / "example_csv_transactions"
     / "example_bank_transactions.csv"
 )
 
 
-def test_builtin_example_plugin_parses_cash_trades_and_row_errors():
-    registry = discover_plugins()
+def test_external_example_plugin_parses_cash_trades_and_row_errors(
+    example_plugin_dir: Path,
+):
+    registry = discover_plugins(example_plugin_dir)
 
     assert "example-csv" in registry.plugins
     result = parse_with_plugin(registry.plugins["example-csv"], EXAMPLE_CSV)
@@ -86,7 +88,7 @@ def test_discovery_reports_invalid_and_duplicate_external_plugins(tmp_path: Path
 
     assert "bad-version" not in registry.plugins
     assert "duplicate" not in registry.plugins
-    assert "example-csv" in registry.plugins
+    assert "example-csv" not in registry.plugins
     assert any(
         "unsupported plugin API version" in item.message
         for item in registry.diagnostics
@@ -111,10 +113,12 @@ def test_discovery_reports_module_load_failures(tmp_path: Path):
     assert any("broken module" in item.message for item in registry.diagnostics)
 
 
-def test_reference_parser_reports_missing_headers(tmp_path: Path):
+def test_reference_parser_reports_missing_headers(
+    tmp_path: Path, example_plugin_dir: Path
+):
     csv_path = tmp_path / "missing.csv"
     csv_path.write_text("date,amount\n2025-01-01,10\n", encoding="utf-8")
-    plugin = discover_plugins().plugins["example-csv"]
+    plugin = discover_plugins(example_plugin_dir).plugins["example-csv"]
 
     result = parse_with_plugin(plugin, csv_path)
 
@@ -123,13 +127,15 @@ def test_reference_parser_reports_missing_headers(tmp_path: Path):
     assert "missing required CSV header(s): type" in result.errors[0].message
 
 
-def test_reference_parser_keeps_physical_row_numbers_after_blank_lines(tmp_path: Path):
+def test_reference_parser_keeps_physical_row_numbers_after_blank_lines(
+    tmp_path: Path, example_plugin_dir: Path
+):
     csv_path = tmp_path / "blank_lines.csv"
     csv_path.write_text(
         "date,type,amount\n2025-01-01,deposit,1\n\nnot-a-date,deposit,2\n",
         encoding="utf-8",
     )
-    plugin = discover_plugins().plugins["example-csv"]
+    plugin = discover_plugins(example_plugin_dir).plugins["example-csv"]
 
     result = parse_with_plugin(plugin, csv_path)
 
@@ -138,7 +144,7 @@ def test_reference_parser_keeps_physical_row_numbers_after_blank_lines(tmp_path:
 
 
 def test_reference_parser_reports_missing_fields_invalid_decimals_and_malformed_csv(
-    tmp_path: Path,
+    tmp_path: Path, example_plugin_dir: Path
 ):
     csv_path = tmp_path / "invalid_rows.csv"
     csv_path.write_text(
@@ -148,7 +154,7 @@ def test_reference_parser_reports_missing_fields_invalid_decimals_and_malformed_
         '2025-01-03,deposit,8,"unterminated\n',
         encoding="utf-8",
     )
-    plugin = discover_plugins().plugins["example-csv"]
+    plugin = discover_plugins(example_plugin_dir).plugins["example-csv"]
 
     result = parse_with_plugin(plugin, csv_path)
 

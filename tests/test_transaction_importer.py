@@ -69,7 +69,7 @@ def _write_account(
 
 @pytest.mark.parametrize("account_type", ["base", "investment", "planned", "emergency"])
 def test_cash_transactions_round_trip_for_every_account_type(
-    tmp_path: Path, account_type: str
+    tmp_path: Path, account_type: str, example_plugin_dir: Path
 ):
     target_path = _write_account(tmp_path, account_type)
     csv_path = _write_csv(
@@ -104,7 +104,7 @@ def test_cash_transactions_round_trip_for_every_account_type(
     target_path.chmod(0o640)
     original_bytes = target_path.read_bytes()
 
-    importer = TransactionImporter()
+    importer = TransactionImporter(example_plugin_dir)
     plan = importer.preview("example-csv", csv_path, target_path)
     assert not plan.row_errors
     assert (
@@ -143,7 +143,7 @@ def test_cash_transactions_round_trip_for_every_account_type(
 
 @pytest.mark.parametrize("account_type", ["investment", "planned", "emergency"])
 def test_asset_transactions_round_trip_and_update_cash_and_holdings(
-    tmp_path: Path, account_type: str
+    tmp_path: Path, account_type: str, example_plugin_dir: Path
 ):
     target_path = _write_account(tmp_path, account_type)
     csv_path = _write_csv(
@@ -175,7 +175,7 @@ def test_asset_transactions_round_trip_and_update_cash_and_holdings(
             ],
         ],
     )
-    importer = TransactionImporter()
+    importer = TransactionImporter(example_plugin_dir)
 
     plan = importer.preview("example-csv", csv_path, target_path)
     assert not plan.row_errors
@@ -199,7 +199,9 @@ def test_asset_transactions_round_trip_and_update_cash_and_holdings(
     assert account.transactions[0].name == "Global ETF"
 
 
-def test_base_account_asset_rows_must_be_excluded_before_commit(tmp_path: Path):
+def test_base_account_asset_rows_must_be_excluded_before_commit(
+    tmp_path: Path, example_plugin_dir: Path
+):
     target_path = _write_account(tmp_path, "base")
     csv_path = _write_csv(
         tmp_path,
@@ -230,7 +232,7 @@ def test_base_account_asset_rows_must_be_excluded_before_commit(tmp_path: Path):
             ],
         ],
     )
-    importer = TransactionImporter()
+    importer = TransactionImporter(example_plugin_dir)
 
     plan = importer.preview("example-csv", csv_path, target_path)
 
@@ -246,7 +248,9 @@ def test_base_account_asset_rows_must_be_excluded_before_commit(tmp_path: Path):
     assert len(load_account(target_path).transactions) == 1
 
 
-def test_duplicate_warnings_include_existing_and_earlier_csv_matches(tmp_path: Path):
+def test_duplicate_warnings_include_existing_and_earlier_csv_matches(
+    tmp_path: Path, example_plugin_dir: Path
+):
     existing = {
         "date": date(2025, 1, 2),
         "description": "Coffee, lunch",
@@ -273,7 +277,7 @@ def test_duplicate_warnings_include_existing_and_earlier_csv_matches(tmp_path: P
             ["2025-01-04", "deposit", "5", "Refund", "other", "", "", "", "", ""],
         ],
     )
-    importer = TransactionImporter()
+    importer = TransactionImporter(example_plugin_dir)
 
     plan = importer.preview("example-csv", csv_path, target_path)
 
@@ -291,7 +295,9 @@ def test_duplicate_warnings_include_existing_and_earlier_csv_matches(tmp_path: P
     assert result.imported_rows == (2, 3, 4)
 
 
-def test_excluding_first_csv_match_removes_same_file_duplicate_warning(tmp_path: Path):
+def test_excluding_first_csv_match_removes_same_file_duplicate_warning(
+    tmp_path: Path, example_plugin_dir: Path
+):
     target_path = _write_account(tmp_path, "base")
     csv_path = _write_csv(
         tmp_path,
@@ -301,7 +307,7 @@ def test_excluding_first_csv_match_removes_same_file_duplicate_warning(tmp_path:
         ],
     )
 
-    plan = TransactionImporter().preview(
+    plan = TransactionImporter(example_plugin_dir).preview(
         "example-csv", csv_path, target_path, excluded_rows={2}
     )
 
@@ -309,13 +315,15 @@ def test_excluding_first_csv_match_removes_same_file_duplicate_warning(tmp_path:
     assert [row.source_row for row in plan.rows if row.included] == [3]
 
 
-def test_target_change_after_preview_is_rejected_without_backup(tmp_path: Path):
+def test_target_change_after_preview_is_rejected_without_backup(
+    tmp_path: Path, example_plugin_dir: Path
+):
     target_path = _write_account(tmp_path, "base")
     csv_path = _write_csv(
         tmp_path,
         [["2025-01-02", "deposit", "10", "Deposit", "income", "", "", "", "", ""]],
     )
-    importer = TransactionImporter()
+    importer = TransactionImporter(example_plugin_dir)
     plan = importer.preview("example-csv", csv_path, target_path)
     target_path.write_text(
         target_path.read_text(encoding="utf-8") + "# changed\n", encoding="utf-8"
@@ -326,14 +334,16 @@ def test_target_change_after_preview_is_rejected_without_backup(tmp_path: Path):
     assert not list(tmp_path.glob("*.yaml.bak"))
 
 
-def test_backup_failure_does_not_claim_import_success(tmp_path: Path, monkeypatch):
+def test_backup_failure_does_not_claim_import_success(
+    tmp_path: Path, monkeypatch, example_plugin_dir: Path
+):
     target_path = _write_account(tmp_path, "base")
     original_bytes = target_path.read_bytes()
     csv_path = _write_csv(
         tmp_path,
         [["2025-01-02", "deposit", "10", "Deposit", "income", "", "", "", "", ""]],
     )
-    importer = TransactionImporter()
+    importer = TransactionImporter(example_plugin_dir)
     plan = importer.preview("example-csv", csv_path, target_path)
 
     def fail_backup(*args, **kwargs):
@@ -348,7 +358,7 @@ def test_backup_failure_does_not_claim_import_success(tmp_path: Path, monkeypatc
 
 
 def test_atomic_write_failure_keeps_original_and_created_backup(
-    tmp_path: Path, monkeypatch
+    tmp_path: Path, monkeypatch, example_plugin_dir: Path
 ):
     target_path = _write_account(tmp_path, "base")
     original_bytes = target_path.read_bytes()
@@ -356,7 +366,7 @@ def test_atomic_write_failure_keeps_original_and_created_backup(
         tmp_path,
         [["2025-01-02", "deposit", "10", "Deposit", "income", "", "", "", "", ""]],
     )
-    importer = TransactionImporter()
+    importer = TransactionImporter(example_plugin_dir)
     plan = importer.preview("example-csv", csv_path, target_path)
 
     def fail_replace(*args, **kwargs):
@@ -373,7 +383,9 @@ def test_atomic_write_failure_keeps_original_and_created_backup(
     assert backups[0].read_bytes() == original_bytes
 
 
-def test_unrepresentable_decimal_is_a_row_error(tmp_path: Path):
+def test_unrepresentable_decimal_is_a_row_error(
+    tmp_path: Path, example_plugin_dir: Path
+):
     target_path = _write_account(tmp_path, "base")
     csv_path = _write_csv(
         tmp_path,
@@ -393,7 +405,9 @@ def test_unrepresentable_decimal_is_a_row_error(tmp_path: Path):
         ],
     )
 
-    plan = TransactionImporter().preview("example-csv", csv_path, target_path)
+    plan = TransactionImporter(example_plugin_dir).preview(
+        "example-csv", csv_path, target_path
+    )
 
     assert not plan.rows
     assert plan.row_errors[0].source_row == 2

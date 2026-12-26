@@ -36,17 +36,23 @@ def _write_csv(path: Path, rows: list[list[str]]) -> None:
         writer.writerows(rows)
 
 
-def _make_dialog(tmp_path: Path, qtbot, target_data: dict, rows: list[list[str]]):
+def _make_dialog(
+    tmp_path: Path,
+    qtbot,
+    target_data: dict,
+    rows: list[list[str]],
+    example_plugin_dir: Path,
+):
     target_path = tmp_path / "account.yaml"
     target_path.write_text(yaml.safe_dump(target_data), encoding="utf-8")
     csv_path = tmp_path / "bank.csv"
     _write_csv(csv_path, rows)
     controller = SimpleNamespace(data_directory=tmp_path)
-    plugin_registry = discover_plugins(tmp_path / "no_plugins")
+    plugin_registry = discover_plugins(example_plugin_dir)
     dialog = ImportDialog(
         controller,
         importer=TransactionImporter(
-            tmp_path / "plugins", plugin_registry=plugin_registry
+            example_plugin_dir, plugin_registry=plugin_registry
         ),
         plugin_registry=plugin_registry,
     )
@@ -56,7 +62,7 @@ def _make_dialog(tmp_path: Path, qtbot, target_data: dict, rows: list[list[str]]
 
 
 def test_invalid_rows_require_explicit_exclusion_and_import_success(
-    qtbot, tmp_path: Path, monkeypatch
+    qtbot, tmp_path: Path, monkeypatch, example_plugin_dir: Path
 ):
     dialog, target_path = _make_dialog(
         tmp_path,
@@ -71,6 +77,7 @@ def test_invalid_rows_require_explicit_exclusion_and_import_success(
             ["2025-01-02", "deposit", "10", "Valid", "income", "", "", "", "", ""],
             ["invalid-date", "deposit", "5", "Bad date", "income", "", "", "", "", ""],
         ],
+        example_plugin_dir,
     )
     original_bytes = target_path.read_bytes()
     warnings = []
@@ -100,7 +107,7 @@ def test_invalid_rows_require_explicit_exclusion_and_import_success(
 
 
 def test_possible_duplicates_require_acknowledgment_and_cancel_writes_nothing(
-    qtbot, tmp_path: Path, monkeypatch
+    qtbot, tmp_path: Path, monkeypatch, example_plugin_dir: Path
 ):
     existing = {
         "date": date(2025, 1, 2),
@@ -118,6 +125,7 @@ def test_possible_duplicates_require_acknowledgment_and_cancel_writes_nothing(
             "transactions": [existing],
         },
         [["2025-01-02", "deposit", "10", "Deposit", "income", "", "", "", "", ""]],
+        example_plugin_dir,
     )
     original_bytes = target_path.read_bytes()
     warnings = []

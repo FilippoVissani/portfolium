@@ -70,7 +70,7 @@ def _fingerprint(output: str) -> str:
 
 
 def test_cli_previews_without_writing_then_confirms_with_matching_fingerprint(
-    tmp_path: Path, capsys
+    tmp_path: Path, capsys, example_plugin_dir: Path
 ):
     csv_path = _write_csv(
         tmp_path / "rows.csv",
@@ -78,7 +78,7 @@ def test_cli_previews_without_writing_then_confirms_with_matching_fingerprint(
     )
     target_path = _write_target(tmp_path / "account.yaml")
     original_bytes = target_path.read_bytes()
-    arguments = _args(csv_path, target_path, tmp_path / "plugins")
+    arguments = _args(csv_path, target_path, example_plugin_dir)
 
     assert main(arguments) == 0
     preview_output = capsys.readouterr().out
@@ -97,14 +97,14 @@ def test_cli_previews_without_writing_then_confirms_with_matching_fingerprint(
 
 
 def test_cli_refuses_confirmation_when_preview_fingerprint_changed(
-    tmp_path: Path, capsys
+    tmp_path: Path, capsys, example_plugin_dir: Path
 ):
     csv_path = _write_csv(
         tmp_path / "rows.csv",
         [["2025-01-02", "deposit", "15", "Pay", "income", "", "", "", "", ""]],
     )
     target_path = _write_target(tmp_path / "account.yaml")
-    arguments = _args(csv_path, target_path, tmp_path / "plugins")
+    arguments = _args(csv_path, target_path, example_plugin_dir)
     assert main(arguments) == 0
     fingerprint = _fingerprint(capsys.readouterr().out)
     target_path.write_text(
@@ -116,7 +116,9 @@ def test_cli_refuses_confirmation_when_preview_fingerprint_changed(
     assert yaml.safe_load(target_path.read_text(encoding="utf-8"))["transactions"] == []
 
 
-def test_cli_requires_explicit_duplicate_inclusion(tmp_path: Path, capsys):
+def test_cli_requires_explicit_duplicate_inclusion(
+    tmp_path: Path, capsys, example_plugin_dir: Path
+):
     existing = {
         "date": date(2025, 1, 2),
         "description": "Pay",
@@ -129,7 +131,7 @@ def test_cli_requires_explicit_duplicate_inclusion(tmp_path: Path, capsys):
     )
     target_path = _write_target(tmp_path / "account.yaml", [existing])
     original_bytes = target_path.read_bytes()
-    arguments = _args(csv_path, target_path, tmp_path / "plugins")
+    arguments = _args(csv_path, target_path, example_plugin_dir)
     assert main(arguments) == 0
     fingerprint = _fingerprint(capsys.readouterr().out)
 
@@ -150,7 +152,9 @@ def test_cli_requires_explicit_duplicate_inclusion(tmp_path: Path, capsys):
     )
 
 
-def test_cli_invalid_rows_must_be_excluded_for_confirmation(tmp_path: Path, capsys):
+def test_cli_invalid_rows_must_be_excluded_for_confirmation(
+    tmp_path: Path, capsys, example_plugin_dir: Path
+):
     csv_path = _write_csv(
         tmp_path / "rows.csv",
         [
@@ -159,7 +163,7 @@ def test_cli_invalid_rows_must_be_excluded_for_confirmation(tmp_path: Path, caps
         ],
     )
     target_path = _write_target(tmp_path / "account.yaml")
-    arguments = _args(csv_path, target_path, tmp_path / "plugins")
+    arguments = _args(csv_path, target_path, example_plugin_dir)
 
     assert main(arguments) == 1
     assert "row 3 [not excluded]" in capsys.readouterr().out
