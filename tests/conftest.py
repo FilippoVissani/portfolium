@@ -16,7 +16,7 @@ from portfolium.services.market_data import MarketDataService
 @pytest.fixture
 def example_plugin_dir() -> Path:
     """Return the repository's external example CSV plugin directory."""
-    return Path(__file__).parents[1] / "example_csv_plugins"
+    return Path(__file__).parents[1] / "csv_plugins"
 
 
 @pytest.fixture
