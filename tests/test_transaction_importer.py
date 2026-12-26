@@ -1,6 +1,8 @@
 """Tests for transaction import validation and safe YAML persistence."""
 
 import csv
+import os
+import stat
 from datetime import date
 from pathlib import Path
 
@@ -102,6 +104,9 @@ def test_cash_transactions_round_trip_for_every_account_type(
         ],
     )
     target_path.chmod(0o640)
+    original_mode = stat.S_IMODE(target_path.stat().st_mode)
+    if os.name == "posix":
+        assert original_mode == 0o640
     original_bytes = target_path.read_bytes()
 
     importer = TransactionImporter(example_plugin_dir)
@@ -132,7 +137,7 @@ def test_cash_transactions_round_trip_for_every_account_type(
     assert Portfolio([account]).get_account_cash_balance(account) == pytest.approx(
         1080.0
     )
-    assert target_path.stat().st_mode & 0o777 == 0o640
+    assert stat.S_IMODE(target_path.stat().st_mode) == original_mode
     assert result.imported_rows == (2, 3)
     assert result.backup_path.name.endswith(".yaml.bak")
     assert result.backup_path.read_bytes() == original_bytes
