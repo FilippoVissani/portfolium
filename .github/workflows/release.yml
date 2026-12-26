@@ -66,7 +66,9 @@ jobs:
       # ── Linux ──────────────────────────────────────────────────────────────
       - name: Rename Linux executable
         if: matrix.platform == 'linux'
-        run: mv dist/portfolium dist/portfolium-linux
+        run: |
+          mv dist/portfolium dist/portfolium-linux
+          mv dist/portfolium-cli dist/portfolium-cli-linux
 
       - name: Create source zip
         if: matrix.platform == 'linux'
@@ -75,6 +77,8 @@ jobs:
             portfolium \
             example_data \
             requirements.txt \
+            run_portfolium.py \
+            run_portfolium_cli.py \
             README.md \
             LICENSE
 
@@ -84,6 +88,13 @@ jobs:
         with:
           name: portfolium-linux
           path: dist/portfolium-linux
+
+      - name: Upload Linux CLI
+        if: matrix.platform == 'linux'
+        uses: actions/upload-artifact@v7
+        with:
+          name: portfolium-cli-linux
+          path: dist/portfolium-cli-linux
 
       - name: Upload source zip
         if: matrix.platform == 'linux'
@@ -96,7 +107,9 @@ jobs:
       - name: Rename Windows executable
         if: matrix.platform == 'windows'
         shell: pwsh
-        run: Move-Item dist\portfolium.exe dist\portfolium-windows.exe
+        run: |
+          Move-Item dist\portfolium.exe dist\portfolium-windows.exe
+          Move-Item dist\portfolium-cli.exe dist\portfolium-cli-windows.exe
 
       - name: Upload Windows executable
         if: matrix.platform == 'windows'
@@ -104,6 +117,13 @@ jobs:
         with:
           name: portfolium-windows
           path: dist/portfolium-windows.exe
+
+      - name: Upload Windows CLI
+        if: matrix.platform == 'windows'
+        uses: actions/upload-artifact@v7
+        with:
+          name: portfolium-cli-windows
+          path: dist/portfolium-cli-windows.exe
 
       # ── macOS ──────────────────────────────────────────────────────────────
       - name: Create macOS DMG
@@ -119,12 +139,23 @@ jobs:
             -format UDZO \
             dist/portfolium-macos.dmg
 
+      - name: Rename macOS CLI
+        if: matrix.platform == 'macos'
+        run: mv dist/portfolium-cli dist/portfolium-cli-macos
+
       - name: Upload macOS DMG
         if: matrix.platform == 'macos'
         uses: actions/upload-artifact@v7
         with:
           name: portfolium-macos
           path: dist/portfolium-macos.dmg
+
+      - name: Upload macOS CLI
+        if: matrix.platform == 'macos'
+        uses: actions/upload-artifact@v7
+        with:
+          name: portfolium-cli-macos
+          path: dist/portfolium-cli-macos
 
   release:
     name: Semantic Release
@@ -163,6 +194,24 @@ jobs:
         uses: actions/download-artifact@v8
         with:
           name: portfolium-macos
+          path: dist
+
+      - name: Download Linux CLI
+        uses: actions/download-artifact@v8
+        with:
+          name: portfolium-cli-linux
+          path: dist
+
+      - name: Download Windows CLI
+        uses: actions/download-artifact@v8
+        with:
+          name: portfolium-cli-windows
+          path: dist
+
+      - name: Download macOS CLI
+        uses: actions/download-artifact@v8
+        with:
+          name: portfolium-cli-macos
           path: dist
 
       - name: Set up Node.js

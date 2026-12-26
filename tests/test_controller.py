@@ -1,8 +1,11 @@
 """Tests for portfolium.controllers module."""
 
+import threading
 from datetime import date
+from pathlib import Path
 
 import pytest
+import yaml
 
 from portfolium.controllers.portfolio_controller import (
     AggregatedAccountInfo,
@@ -116,6 +119,97 @@ class TestPortfolioController:
         assert "VOO" in controller._prices
         assert "ACWI" in controller._prices
         assert controller._prices["VOO"] == 425.0
+
+    def test_reload_portfolio_uses_data_directory_and_clears_caches(
+        self, sample_portfolio: Portfolio, mock_market_data, tmp_path: Path
+    ):
+        account_path = tmp_path / "new_account.yaml"
+        account_path.write_text(
+            yaml.safe_dump(
+                {
+                    "name": "Reloaded",
+                    "type": "base",
+                    "initialBalance": 0,
+                    "transactions": [],
+                }
+            ),
+            encoding="utf-8",
+        )
+        controller = PortfolioController(
+            sample_portfolio, mock_market_data, data_directory=tmp_path
+        )
+        controller._prices = {"OLD": 10.0}
+        controller._prev_closes = {"OLD": 9.0}
+        previous_generation = controller.portfolio_generation
+
+        controller.reload_portfolio()
+
+        assert controller.portfolio is not sample_portfolio
+        assert [account.name for account in controller.portfolio.accounts] == [
+            "Reloaded"
+        ]
+        assert controller.portfolio_generation == previous_generation + 1
+        assert controller._prices == {}
+        assert controller._prev_closes == {}
+
+    def test_failed_reload_keeps_current_portfolio_and_generation(
+        self, sample_portfolio: Portfolio, mock_market_data, tmp_path: Path
+    ):
+        (tmp_path / "broken.yaml").write_text("invalid: [", encoding="utf-8")
+        controller = PortfolioController(
+            sample_portfolio, mock_market_data, data_directory=tmp_path
+        )
+        controller._prices = {"OLD": 10.0}
+        previous_generation = controller.portfolio_generation
+
+        with pytest.raises(yaml.YAMLError):
+            controller.reload_portfolio()
+
+        assert controller.portfolio is sample_portfolio
+        assert controller.portfolio_generation == previous_generation
+        assert controller._prices == {"OLD": 10.0}
+
+    def test_market_data_finishing_after_reload_cannot_restore_old_prices(
+        self, sample_portfolio: Portfolio, tmp_path: Path
+    ):
+        account_path = tmp_path / "new_account.yaml"
+        account_path.write_text(
+            yaml.safe_dump(
+                {
+                    "name": "Reloaded",
+                    "type": "base",
+                    "initialBalance": 0,
+                    "transactions": [],
+                }
+            ),
+            encoding="utf-8",
+        )
+        started = threading.Event()
+        release = threading.Event()
+
+        class BlockingMarketData:
+            def get_current_prices(self, _symbols):
+                started.set()
+                release.wait(timeout=5)
+                return {"VOO": 999.0}
+
+            def get_previous_closes(self, _symbols):
+                return {"VOO": 998.0}
+
+        controller = PortfolioController(
+            sample_portfolio, BlockingMarketData(), data_directory=tmp_path
+        )
+        worker = threading.Thread(target=controller.refresh_market_data)
+        worker.start()
+        assert started.wait(timeout=5)
+
+        controller.reload_portfolio()
+        release.set()
+        worker.join(timeout=5)
+
+        assert not worker.is_alive()
+        assert controller._prices == {}
+        assert controller._prev_closes == {}
 
     def test_get_investment_asset_infos(
         self, sample_portfolio: Portfolio, mock_market_data

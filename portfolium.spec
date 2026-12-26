@@ -76,6 +76,53 @@ exe = EXE(
     icon=None,  # Optional: set to 'portfolium-logo.ico' if icon file exists
 )
 
+cli_hidden_imports = [
+    'numpy',
+    'pandas',
+    'yfinance',
+    'yaml',
+]
+
+cli_analysis = Analysis(
+    ['run_portfolium_cli.py'],
+    pathex=[],
+    binaries=[],
+    datas=[],
+    hiddenimports=cli_hidden_imports,
+    hookspath=[],
+    hooksconfig={},
+    runtime_hooks=[],
+    excludedimports=['PySide6', 'matplotlib', 'pyqtgraph'],
+    win_no_prefer_redirects=False,
+    win_private_assemblies=False,
+    cipher=block_cipher,
+    noarchive=False,
+)
+
+cli_pyz = PYZ(cli_analysis.pure, cli_analysis.zipped_data, cipher=block_cipher)
+
+cli_exe = EXE(
+    cli_pyz,
+    cli_analysis.scripts,
+    cli_analysis.binaries,
+    cli_analysis.zipfiles,
+    cli_analysis.datas,
+    [],
+    name='portfolium-cli',
+    debug=False,
+    bootloader_ignore_signals=False,
+    strip=False,
+    upx=True,
+    upx_exclude=[],
+    runtime_tmpdir=None,
+    console=True,
+    disable_windowed_traceback=False,
+    argv_emulation=False,
+    target_arch=None,
+    codesign_identity=None,
+    entitlements_file=None,
+)
+
 # For macOS: create an app bundle
 if sys.platform == 'darwin':
     app = BUNDLE(

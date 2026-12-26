@@ -14,6 +14,12 @@ from portfolium.services.market_data import MarketDataService
 
 
 @pytest.fixture
+def example_plugin_dir() -> Path:
+    """Return the repository's external example CSV plugin directory."""
+    return Path(__file__).parents[1] / "csv_plugins"
+
+
+@pytest.fixture
 def sample_transactions() -> List[Transaction]:
     """Create sample transactions for testing (initial_balance covers the starting capital)."""
     return [

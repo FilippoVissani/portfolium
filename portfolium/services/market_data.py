@@ -26,14 +26,14 @@ class MarketDataService:
 
     def get_current_price(self, symbol: str) -> Optional[float]:
         try:
-            price = self._ticker(symbol).fast_info.last_price
+            price = self._ticker(symbol).info.last_price
             return float(price) if price is not None else None
         except Exception:
             return None
 
     def get_previous_close(self, symbol: str) -> Optional[float]:
         try:
-            close = self._ticker(symbol).fast_info.previous_close
+            close = self._ticker(symbol).info.previous_close
             return float(close) if close is not None else None
         except Exception:
             return None

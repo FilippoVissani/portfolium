@@ -1,10 +1,13 @@
+import threading
 from datetime import date
+from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 
 import pandas as pd
 
 from ..models.portfolio import Portfolio
 from ..services.market_data import MarketDataService
+from ..services.yaml_loader import load_accounts_from_directory
 
 
 class AssetInfo:
@@ -144,25 +147,61 @@ class PortfolioController:
     then provides computed data to the views.
     """
 
-    def __init__(self, portfolio: Portfolio, market_data: MarketDataService) -> None:
+    def __init__(
+        self,
+        portfolio: Portfolio,
+        market_data: MarketDataService,
+        data_directory: Path | None = None,
+    ) -> None:
         self.portfolio = portfolio
         self.market_data = market_data
+        self.data_directory = (
+            Path(data_directory).resolve() if data_directory is not None else None
+        )
         self._prices: Dict[str, float] = {}
         self._prev_closes: Dict[str, float] = {}
+        self._portfolio_generation = 0
+        self._portfolio_lock = threading.RLock()
+
+    @property
+    def portfolio_generation(self) -> int:
+        with self._portfolio_lock:
+            return self._portfolio_generation
+
+    def reload_portfolio(self) -> None:
+        """Reload account YAMLs and invalidate cached data from older workers."""
+        if self.data_directory is None:
+            raise RuntimeError("no account data directory is configured")
+        accounts = load_accounts_from_directory(self.data_directory)
+        portfolio = Portfolio(accounts)
+        with self._portfolio_lock:
+            self._portfolio_generation += 1
+            self.portfolio = portfolio
+            self._prices = {}
+            self._prev_closes = {}
 
     # ------------------------------------------------------------------ #
     # Market data refresh                                                  #
     # ------------------------------------------------------------------ #
 
-    def refresh_market_data(self) -> None:
+    def refresh_market_data(self, expected_generation: int | None = None) -> None:
         """Pull the latest prices for all currently held symbols across all account types."""
+        with self._portfolio_lock:
+            generation = self._portfolio_generation
+            portfolio = self.portfolio
+            if expected_generation is not None and expected_generation != generation:
+                return
         symbols = list(
-            set(self.portfolio.get_investment_symbols())
-            | set(self.portfolio.get_planned_symbols())
-            | set(self.portfolio.get_emergency_symbols())
+            set(portfolio.get_investment_symbols())
+            | set(portfolio.get_planned_symbols())
+            | set(portfolio.get_emergency_symbols())
         )
-        self._prices = self.market_data.get_current_prices(symbols)
-        self._prev_closes = self.market_data.get_previous_closes(symbols)
+        prices = self.market_data.get_current_prices(symbols)
+        previous_closes = self.market_data.get_previous_closes(symbols)
+        with self._portfolio_lock:
+            if generation == self._portfolio_generation and portfolio is self.portfolio:
+                self._prices = prices
+                self._prev_closes = previous_closes
 
     # ------------------------------------------------------------------ #
     # Asset-level data                                                     #
@@ -225,7 +264,8 @@ class PortfolioController:
         Compute total portfolio value for every trading day in [start, end].
         Returns a pd.Series with a DatetimeIndex and float values.
         """
-        all_symbols = self.portfolio.get_investment_all_symbols()
+        portfolio = self.portfolio
+        all_symbols = portfolio.get_investment_all_symbols()
         if not all_symbols:
             return pd.Series(dtype=float)
 
@@ -236,8 +276,8 @@ class PortfolioController:
         values: List[float] = []
         for i, ts in enumerate(hist.index):
             d = ts.date() if hasattr(ts, "date") else ts
-            holdings = self.portfolio.get_investment_holdings(up_to=d)
-            cash = self.portfolio.get_investment_cash_balance(up_to=d)
+            holdings = portfolio.get_investment_holdings(up_to=d)
+            cash = portfolio.get_investment_cash_balance(up_to=d)
 
             total = cash
             for sym, holding in holdings.items():
