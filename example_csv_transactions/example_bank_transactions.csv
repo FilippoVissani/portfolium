@@ -1,0 +1,5 @@
+date,type,amount,description,category,symbol,name,quantity,price,commission
+2025-01-02,deposit,1250.00,"Salary, monthly",income,,,,,
+2025-01-03,withdrawal,42.75,"Coffee, lunch",food,,,,,
+2025-01-05,asset_buy,,,Long-term investment,VT,"Total World Stock ETF",2,110.50,1.25
+not-a-date,deposit,15.00,Illustrative invalid date,other,,,,,

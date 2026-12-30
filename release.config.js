@@ -7,7 +7,10 @@ config.plugins.push(
             { "path": "dist/portfolium-source.zip" },
             { "path": "dist/portfolium-windows.exe", "label": "Windows Executable" },
             { "path": "dist/portfolium-macos.dmg", "label": "macOS Application" },
-            { "path": "dist/portfolium-linux", "label": "Linux Executable" }
+            { "path": "dist/portfolium-linux", "label": "Linux Executable" },
+            { "path": "dist/portfolium-cli-windows.exe", "label": "Windows Console Import CLI" },
+            { "path": "dist/portfolium-cli-macos", "label": "macOS Console Import CLI" },
+            { "path": "dist/portfolium-cli-linux", "label": "Linux Console Import CLI" }
         ]
     }],
     ["@semantic-release/git", {

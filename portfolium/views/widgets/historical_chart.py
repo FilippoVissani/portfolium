@@ -12,7 +12,7 @@ from PySide6.QtWidgets import (
     QLabel,
     QSizePolicy,
 )
-from PySide6.QtCore import QThread, Signal, Qt
+from PySide6.QtCore import QThread, QTimer, Signal, Qt
 
 from ..theme import ThemeManager
 
@@ -32,19 +32,30 @@ _PERIODS: Dict[str, Optional[int]] = {
 
 
 class _HistWorker(QThread):
-    result_ready = Signal(object)
+    result_ready = Signal(int, int, object)
 
-    def __init__(self, controller, start: date, end: date) -> None:
+    def __init__(
+        self,
+        controller,
+        start: date,
+        end: date,
+        generation: int,
+        request_id: int,
+    ) -> None:
         super().__init__()
         self._ctrl = controller
         self._start = start
         self._end = end
+        self._generation = generation
+        self._request_id = request_id
 
     def run(self) -> None:
+        if self._ctrl.portfolio_generation != self._generation:
+            return
         series = self._ctrl.get_investment_historical_performance(
             self._start, self._end
         )
-        self.result_ready.emit(series)
+        self.result_ready.emit(self._generation, self._request_id, series)
 
 
 class HistoricalChartWidget(QWidget):
@@ -57,6 +68,9 @@ class HistoricalChartWidget(QWidget):
         self.controller = controller
         self._period = "1Y"
         self._worker: Optional[_HistWorker] = None
+        self._worker_generation: int | None = None
+        self._request_id = 0
+        self._refresh_pending = False
         self._last_series: Optional[pd.Series] = None
 
         layout = QVBoxLayout(self)
@@ -148,24 +162,52 @@ class HistoricalChartWidget(QWidget):
     # ------------------------------------------------------------------ #
 
     def refresh(self) -> None:
+        self._request_id += 1
         if self._worker and self._worker.isRunning():
-            self._worker.quit()
-            self._worker.wait()
+            self._refresh_pending = True
+            return
 
+        self._refresh_pending = False
         start, end = self._date_range()
+        self._worker_generation = self.controller.portfolio_generation
         self._loading.setVisible(True)
         for btn in self._buttons.values():
             btn.setEnabled(False)
 
-        self._worker = _HistWorker(self.controller, start, end)
+        self._worker = _HistWorker(
+            self.controller,
+            start,
+            end,
+            self._worker_generation,
+            self._request_id,
+        )
         self._worker.result_ready.connect(self._on_result)
+        self._worker.finished.connect(self._on_worker_finished)
         self._worker.start()
 
-    def _on_result(self, series: pd.Series) -> None:
+    def _on_result(self, generation: int, request_id: int, series: pd.Series) -> None:
+        if (
+            generation != self.controller.portfolio_generation
+            or request_id != self._request_id
+        ):
+            return
         self._loading.setVisible(False)
         for btn in self._buttons.values():
             btn.setEnabled(True)
         self._draw(series)
+
+    def _on_worker_finished(self) -> None:
+        if (
+            self._refresh_pending
+            or self._worker_generation != self.controller.portfolio_generation
+            or (self._worker and self._worker._request_id != self._request_id)
+        ):
+            self._refresh_pending = False
+            QTimer.singleShot(0, self.refresh)
+            return
+        self._loading.setVisible(False)
+        for btn in self._buttons.values():
+            btn.setEnabled(True)
 
     # ------------------------------------------------------------------ #
     # Drawing                                                              #

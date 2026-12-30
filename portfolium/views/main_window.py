@@ -7,10 +7,14 @@ from PySide6.QtWidgets import (
     QStatusBar,
     QTabWidget,
     QApplication,
+    QDialog,
+    QMessageBox,
 )
 from PySide6.QtGui import QAction, QActionGroup
 
 from ..controllers.portfolio_controller import PortfolioController
+from ..services.transaction_importer import ImportResult
+from .import_dialog import ImportDialog
 from .theme import apply_theme
 from .widgets.base_account_page import BaseAccountPage
 from .widgets.planned_expenses_page import PlannedExpensesPage
@@ -58,6 +62,14 @@ class MainWindow(QMainWindow):
 
     def _build_menu(self) -> None:
         menu_bar = self.menuBar()
+        file_menu = menu_bar.addMenu("&File")
+        self._import_action = QAction("Import CSV…", self)
+        self._import_action.setEnabled(
+            getattr(self.controller, "data_directory", None) is not None
+        )
+        self._import_action.triggered.connect(self._open_import_dialog)
+        file_menu.addAction(self._import_action)
+
         view_menu = menu_bar.addMenu("&View")
 
         theme_menu = view_menu.addMenu("&Theme")
@@ -79,6 +91,35 @@ class MainWindow(QMainWindow):
 
     def _apply_theme(self, theme: str) -> None:
         apply_theme(QApplication.instance(), theme)
+
+    def _open_import_dialog(self) -> None:
+        dialog = ImportDialog(self.controller, self)
+        if dialog.exec() != QDialog.DialogCode.Accepted or dialog.import_result is None:
+            return
+
+        self._handle_import_result(dialog.import_result)
+
+    def _handle_import_result(self, result: ImportResult) -> None:
+        try:
+            self.controller.reload_portfolio()
+        except Exception as error:
+            self._status.showMessage("Import saved; account reload failed")
+            QMessageBox.warning(
+                self,
+                "Import saved, reload failed",
+                f"The transactions were written to {result.target_path}, and a backup was created at "
+                f"{result.backup_path}. The account data could not be reloaded:\n{error}\n\n"
+                "Restart Portfolium after correcting the account files.",
+            )
+            return
+
+        self._refresh()
+        QMessageBox.information(
+            self,
+            "Import complete",
+            f"Imported {result.imported_count} transaction(s).\n"
+            f"Backup: {result.backup_path}",
+        )
 
     def _build_ui(self) -> None:
         root = QWidget()
