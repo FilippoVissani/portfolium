@@ -61,7 +61,7 @@ The application follows a clear Model-View-Controller (MVC) architecture:
 
 ```text
 portfolium/
-  example_data/
+  example_yaml_transactions/
     example_bank_transactions.csv
     investment_bank_account.yaml
     main_bank_account.yaml

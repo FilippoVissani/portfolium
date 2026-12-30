@@ -29,7 +29,7 @@ hidden_imports = [
 
 # Collect data files from dependencies (fonts, plugins, etc.)
 datas = [
-    ('example_data', 'example_data'),  # Include example YAML files
+    ('example_yaml_transactions', 'example_yaml_transactions'),  # Include example YAML files
 ]
 
 # Add PySide6 data files

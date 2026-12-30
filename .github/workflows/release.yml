@@ -75,7 +75,7 @@ jobs:
         run: |
           zip -r dist/portfolium-source.zip \
             portfolium \
-            example_data \
+            example_yaml_transactions \
             requirements.txt \
             run_portfolium.py \
             run_portfolium_cli.py \
